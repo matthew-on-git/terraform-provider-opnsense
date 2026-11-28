@@ -56,10 +56,16 @@ func validateAliasModel(ctx context.Context, m AliasResourceModel, resp *resourc
 			resp.Diagnostics.AddAttributeError(path.Root(field), "Inapplicable Alias Field", fmt.Sprintf("%s may be set only for alias type %s.", field, wantType))
 		}
 	}
-	require(m.UpdateFreq, "update_freq", "urltable")
+	// Preserve the existing required interval for URL tables while allowing
+	// JSON URL aliases to opt into periodic refresh without breaking omitted values.
+	if typeName == "urltable" {
+		require(m.UpdateFreq, "update_freq", "urltable")
+	} else if typeName != "urljson" && !m.UpdateFreq.IsNull() && !m.UpdateFreq.IsUnknown() && m.UpdateFreq.ValueString() != "" {
+		resp.Diagnostics.AddAttributeError(path.Root("update_freq"), "Inapplicable Alias Field", "update_freq may be set only for alias types urltable or urljson.")
+	}
 	require(m.PathExpression, "path_expression", "urljson")
 	require(m.Interface, "interface", "dynipv6host")
-	if typeName == "urltable" && !m.UpdateFreq.IsUnknown() && m.UpdateFreq.ValueString() != "" {
+	if (typeName == "urltable" || typeName == "urljson") && !m.UpdateFreq.IsUnknown() && m.UpdateFreq.ValueString() != "" {
 		value, err := strconv.ParseFloat(m.UpdateFreq.ValueString(), 64)
 		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) || value <= 0 {
 			resp.Diagnostics.AddAttributeError(path.Root("update_freq"), "Invalid Alias Update Frequency", "update_freq must be a finite positive number of days.")

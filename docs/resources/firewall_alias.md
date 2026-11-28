@@ -9,7 +9,7 @@ description: |-
 
 Manages a firewall alias on OPNsense. Aliases define groups of hosts, networks, or ports that can be referenced in firewall rules, NAT rules, and other configuration.
 
-Supported alias types include `host`, `network`, `port`, `url`, `urltable`, `urljson`, `geoip`, `networkgroup`, `mac`, `asn`, and others. Use `ip_protocol` for lossless multi-protocol state; `proto` remains a deprecated scalar compatibility view. ASN content is numeric without an `AS` prefix. JSON URL aliases require `path_expression`, URL tables require a finite positive `update_freq`, and dynamic IPv6 host aliases require `interface`.
+Supported alias types include `host`, `network`, `port`, `url`, `urltable`, `urljson`, `geoip`, `networkgroup`, `mac`, `asn`, and others. Use `ip_protocol` for lossless multi-protocol state; `proto` remains a deprecated scalar compatibility view. ASN content is numeric without an `AS` prefix. JSON URL aliases require `path_expression`, URL tables require a finite positive `update_freq`, and dynamic IPv6 host aliases require `interface`. JSON URL aliases also accept a finite positive `update_freq` (including fractional days); set it to enable periodic refresh. Omitting it preserves the appliance's unset interval, which does not schedule expiration-based refresh.
 
 ## Example Usage
 
@@ -75,7 +75,7 @@ resource "opnsense_firewall_alias" "json_feed" {
 - `path_expression` (String) jq path expression used by JSON URL aliases.
 - `proto` (String) Deprecated scalar protocol compatibility view. Use `ip_protocol` for lossless multi-selection.
 - `stats` (Boolean) Enable alias counters/statistics.
-- `update_freq` (String) Update frequency in days for URL table aliases.
+- `update_freq` (String) Update frequency in days for URL table (`urltable`) and JSON URL (`urljson`) aliases.
 
 ### Read-Only
 

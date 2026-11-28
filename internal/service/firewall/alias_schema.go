@@ -89,7 +89,7 @@ func (r *aliasResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString(""),
-				MarkdownDescription: "Update frequency in days for URL table aliases.",
+				MarkdownDescription: "Update frequency in days for URL table (`urltable`) and JSON URL (`urljson`) aliases.",
 			},
 			"path_expression": schema.StringAttribute{
 				Optional: true, Computed: true, Default: stringdefault.StaticString(""),
