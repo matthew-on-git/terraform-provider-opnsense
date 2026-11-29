@@ -75,7 +75,7 @@ func (d *aliasDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			},
 			"update_freq": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "Update frequency in days for URL table aliases.",
+				MarkdownDescription: "Update frequency in days for URL table (`urltable`) and JSON URL (`urljson`) aliases.",
 			},
 			"path_expression": schema.StringAttribute{Computed: true, MarkdownDescription: "JSON path expression."},
 			"stats":           schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether counters are enabled."},

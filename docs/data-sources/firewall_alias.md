@@ -49,4 +49,4 @@ output "alias_content" {
 - `proto` (String) Protocol filter (empty for any, IPv4, or IPv6).
 - `stats` (Boolean) Whether counters are enabled.
 - `type` (String) Alias type (host, network, port, url, etc.).
-- `update_freq` (String) Update frequency in days for URL table aliases.
+- `update_freq` (String) Update frequency in days for URL table (`urltable`) and JSON URL (`urljson`) aliases.
