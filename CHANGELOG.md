@@ -2,6 +2,13 @@
 
 All notable changes to the OPNsense Terraform provider are documented here, following the [Terraform provider changelog format](https://developer.hashicorp.com/terraform/plugin/best-practices/versioning).
 
+## [0.32.1](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.32.0...v0.32.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **firewall:** allow JSON URL alias refresh intervals ([362b4b1](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/362b4b122fec2538b8222c2cb2ed97a2b7405a1f))
+
 ## [0.32.0](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.31.1...v0.32.0) (2026-11-25)
 
 
