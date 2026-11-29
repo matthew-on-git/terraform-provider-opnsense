@@ -2,6 +2,13 @@
 
 All notable changes to the OPNsense Terraform provider are documented here, following the [Terraform provider changelog format](https://developer.hashicorp.com/terraform/plugin/best-practices/versioning).
 
+## [0.33.0](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.32.1...v0.33.0) (2026-11-29)
+
+
+### Features
+
+* **trust:** gate keyless CA lifecycle on installed package revision ([c76202e](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/c76202ee6408592a2ef07e705fdf9441ae9e4b96))
+
 ## [0.32.1](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.32.0...v0.32.1) (2026-11-29)
 
 
