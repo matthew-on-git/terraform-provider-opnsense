@@ -391,7 +391,7 @@ func TestDHCPv4OptionProtocolStrictEveryFieldAndAbsence(t *testing.T) {
 }
 
 func TestDHCPv4OptionProtocolUnsupportedCreateZeroWrites(t *testing.T) {
-	for _, version := range []string{"26.7.6", "26.7.7-devel", "unknown", "26.7.7-rc1"} {
+	for _, version := range []string{"26.7.6p1", "26.7.7p", "26.7.7p1-rc1", "26.7.7p1-devel", "26.7.7p1_", "26.7.6", "26.7.7-devel", "unknown", "26.7.7-rc1"} {
 		t.Run(version, func(t *testing.T) {
 			api := &optionAPI{version: version}
 			httpServer := httptest.NewServer(api)
@@ -401,6 +401,9 @@ func TestDHCPv4OptionProtocolUnsupportedCreateZeroWrites(t *testing.T) {
 			response := optionApply(t, server, schema, optionNull(t, schema), optionValue(t, schema, optionValues()), nil)
 			if !optionErrors(response.Diagnostics) || api.adds+api.saves+api.deletes+api.activations != 0 {
 				t.Fatal("unsupported create mutated", response.Diagnostics)
+			}
+			if version == "unknown" && !strings.Contains(response.Diagnostics[0].Detail, `unrecognized stable OPNsense version "unknown"`) {
+				t.Fatal("missing unrecognized-version diagnostic", response.Diagnostics)
 			}
 		})
 	}
