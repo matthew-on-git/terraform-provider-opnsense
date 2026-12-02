@@ -2,6 +2,14 @@
 
 All notable changes to the OPNsense Terraform provider are documented here, following the [Terraform provider changelog format](https://developer.hashicorp.com/terraform/plugin/best-practices/versioning).
 
+## [0.33.1](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.33.0...v0.33.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **kea:** accept stable hotfix firmware versions ([4e8733b](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/4e8733bce1f40bcbdf9f198af6a4aaa3f1339583))
+* **kea:** accept stable hotfix firmware versions ([03287fa](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/03287faa3aa6e5b6883b64be32f6c2d93859a8ea))
+
 ## [0.33.0](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.32.1...v0.33.0) (2026-11-29)
 
 
