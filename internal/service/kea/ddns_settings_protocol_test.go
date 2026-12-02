@@ -225,11 +225,14 @@ func TestDDNSProtocolCapabilityMalformedTruthAndValidation(t *testing.T) {
 	s, schemas := optionServer(t, h.URL)
 	schema := schemas.ResourceSchemas[ddnsType]
 	config := optionValue(t, schema, map[string]any{"enabled": false})
-	for _, version := range []string{"26.7.6", "unknown", "26.7.7-rc1", "26.7.7-devel", "184467440737095516160.7.7", "26.7.7_184467440737095516160"} {
+	for _, version := range []string{"26.7.6p1", "26.7.7p", "26.7.7p1-rc1", "26.7.7p1-devel", "26.7.7p1_", "26.7.6", "unknown", "26.7.7-rc1", "26.7.7-devel", "184467440737095516160.7.7", "26.7.7_184467440737095516160"} {
 		api.version = version
 		result := ddnsApply(t, s, optionNull(t, schema), config, config, nil)
 		if !optionErrors(result.Diagnostics) || api.saves != 0 {
 			t.Fatal("unsupported firmware mutated", version)
+		}
+		if version == "unknown" && !strings.Contains(result.Diagnostics[0].Detail, `unrecognized stable OPNsense version "unknown"`) {
+			t.Fatal("missing unrecognized-version diagnostic", result.Diagnostics)
 		}
 	}
 	api.version = "26.7.7"

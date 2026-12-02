@@ -68,7 +68,7 @@ func optionRequest(ctx context.Context, c *opnsense.Client, method, endpoint str
 	return io.ReadAll(resp.Body)
 }
 
-var optionStableVersion = regexp.MustCompile(`^([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:_[0-9]+)?$`)
+var optionStableVersion = regexp.MustCompile(`^([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:p[0-9]+)?(?:_[0-9]+)?$`)
 
 func requireDHCPv4Option(ctx context.Context, c *opnsense.Client) error {
 	if c == nil {
@@ -94,7 +94,7 @@ func requireDHCPv4Option(ctx context.Context, c *opnsense.Client) error {
 	}
 	parts := optionStableVersion.FindStringSubmatch(status.Product.Version)
 	if parts == nil {
-		return errors.New("generic Kea DHCPv4 options require a known stable OPNsense version, minimum 26.7.7")
+		return fmt.Errorf("unrecognized stable OPNsense version %q; generic Kea DHCPv4 options require 26.7.7 or newer", status.Product.Version)
 	}
 	version := [3]uint64{}
 	for i := range version {

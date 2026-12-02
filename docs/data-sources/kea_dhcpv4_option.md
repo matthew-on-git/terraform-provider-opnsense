@@ -7,6 +7,11 @@ description: |-
 
 # opnsense_kea_dhcpv4_option (Data Source)
 
+Stable hotfix releases such as `26.7.10p1` (including package revisions such as
+`26.7.10p1_1`) are checked against their base release. Hotfixes below the minimum
+release remain unsupported; development and release-candidate versions are rejected.
+
+
 Reads an exact option UUID on **stable OPNsense 26.7.7+** with the compatible
 eight-field model. Requires read access to `/api/core/firmware/status` and
 `/api/kea/dhcpv4/get_option`; use the appliance API permission selector.

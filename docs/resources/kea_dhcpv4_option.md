@@ -7,6 +7,11 @@ description: |-
 
 # opnsense_kea_dhcpv4_option (Resource)
 
+Stable hotfix releases such as `26.7.10p1` (including package revisions such as
+`26.7.10p1_1`) are checked against their base release. Hotfixes below the minimum
+release remain unsupported; development and release-candidate versions are rejected.
+
+
 Manages a generic DHCPv4 option by UUID on **stable OPNsense 26.7.7 or newer**
 with the compatible eight-field option model. Firmware identity/version and the
 unsaved model template are verified before writes. Credentials need read access

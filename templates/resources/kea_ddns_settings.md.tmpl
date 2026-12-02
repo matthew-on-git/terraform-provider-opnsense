@@ -7,6 +7,11 @@ description: |-
 
 # {{.Name}} ({{.Type}})
 
+Stable hotfix releases such as `26.7.10p1` (including package revisions such as
+`26.7.10p1_1`) are checked against their base release. Hotfixes below the minimum
+release remain unsupported; development and release-candidate versions are rejected.
+
+
 Manages exactly `ddns.general.enabled`, `manual_config`, `server_ip` and
 `server_port` on **stable OPNsense 26.7.7 or newer** with the compatible scalar
 model. The singleton already exists; create applies explicit desired settings

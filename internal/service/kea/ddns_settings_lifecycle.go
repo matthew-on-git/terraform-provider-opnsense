@@ -90,7 +90,7 @@ func requireDDNS(ctx context.Context, c *opnsense.Client) error {
 	}
 	parts := optionStableVersion.FindStringSubmatch(status.Product.Version)
 	if parts == nil {
-		return errors.New("DDNS requires stable OPNsense 26.7.7 or newer")
+		return fmt.Errorf("unrecognized stable OPNsense version %q; DDNS requires 26.7.7 or newer", status.Product.Version)
 	}
 	version := [3]uint64{}
 	for i := range version {

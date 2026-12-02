@@ -7,6 +7,11 @@ description: |-
 
 # {{.Name}} ({{.Type}})
 
+Stable hotfix releases such as `26.7.10p1` (including package revisions such as
+`26.7.10p1_1`) are checked against their base release. Hotfixes below the minimum
+release remain unsupported; development and release-candidate versions are rejected.
+
+
 Reads all four scalar `ddns.general` fields and fixed identity `ddns` on
 compatible **stable OPNsense 26.7.7 or newer**. No lookup arguments are required.
 Credentials need read permission for `/api/core/firmware/status` and
