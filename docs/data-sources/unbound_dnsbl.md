@@ -39,7 +39,7 @@ output "unbound_dnsbl_enabled" {
 - `enabled` (Boolean) Enable DNS-based blocklisting. A disabled flag stays false. A missing or blank value fails closed and is not replaced with the model default.
 - `lists` (Set of String) Selected custom blocklist URL entries.
 - `nxdomain` (Boolean) Return NXDOMAIN for blocked entries. A blank optional flag stays null and is not replaced with false.
-- `safe_search` (Boolean) Force safe search. Read from `general.safesearch`, not from the blocklist item. A blank or omitted optional flag stays null.
+- `safe_search` (Boolean) Force safe search. Read from `general.safesearch`, or on core 26.7.11 and later from `general.safesearch_providers` (true when every provider is selected, false when none is, an error for a partial selection), not from the blocklist item. A blank or omitted optional flag stays null.
 - `type` (Set of String) Selected built-in blocklist feed keys. Unselected option keys are not state.
 - `whitelists` (Set of String) Selected allow-domain entries. The wire field is `allowlists`.
 - `wildcards` (Set of String) Selected wildcard domain entries.

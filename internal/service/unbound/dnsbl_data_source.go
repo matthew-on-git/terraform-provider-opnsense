@@ -93,7 +93,7 @@ func (d *dnsblDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			},
 			"safe_search": dsschema.BoolAttribute{
 				Computed:            true,
-				MarkdownDescription: "Force safe search. Read from `general.safesearch`, not from the blocklist item. A blank or omitted optional flag stays null.",
+				MarkdownDescription: "Force safe search. Read from `general.safesearch`, or on core 26.7.11 and later from `general.safesearch_providers` (true when every provider is selected, false when none is, an error for a partial selection), not from the blocklist item. A blank or omitted optional flag stays null.",
 			},
 			"type": dsschema.SetAttribute{
 				ElementType:         types.StringType,
@@ -230,6 +230,13 @@ func readDNSBLLookupSafeSearch(ctx context.Context, client *opnsense.Client) (ty
 	var general map[string]json.RawMessage
 	if err := json.Unmarshal(settings.General, &general); err != nil {
 		return types.BoolNull(), fmt.Errorf("decode general branch: %w", err)
+	}
+	if hasSafeSearchProviders(general) {
+		setting, err := parseSafeSearchProviders(general[safeSearchProvidersField])
+		if err != nil {
+			return types.BoolNull(), err
+		}
+		return types.BoolValue(setting.Value == "1"), nil
 	}
 	raw, ok := general["safesearch"]
 	if !ok || len(bytesTrim(raw)) == 0 || string(bytesTrim(raw)) == "null" {

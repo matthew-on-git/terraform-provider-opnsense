@@ -299,12 +299,12 @@ func (d *settingsDataSource) Read(ctx context.Context, _ datasource.ReadRequest,
 		resp.Diagnostics.AddError("Error decoding the complete Unbound settings", fmt.Sprintf("malformed general branch: %s", err))
 		return
 	}
-	var safeSearch string
-	if raw, ok := generalBranch["safesearch"]; !ok || json.Unmarshal(raw, &safeSearch) != nil || (safeSearch != "0" && safeSearch != "1") {
-		resp.Diagnostics.AddError("Error decoding the complete Unbound settings", "malformed Unbound settings response: general.safesearch is absent or invalid")
+	safeSearch, err := readSafeSearchSetting(generalBranch)
+	if err != nil {
+		resp.Diagnostics.AddError("Error decoding the complete Unbound settings", err.Error())
 		return
 	}
-	state.SafeSearch = types.BoolValue(opnsense.StringToBool(safeSearch))
+	state.SafeSearch = types.BoolValue(opnsense.StringToBool(safeSearch.Value))
 	if len(settings.DNSBL) == 0 || string(settings.DNSBL) == "null" {
 		resp.Diagnostics.AddError("Error decoding the complete Unbound settings", "malformed Unbound settings response: missing dnsbl branch")
 		return

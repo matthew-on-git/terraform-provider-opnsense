@@ -11,6 +11,8 @@ This singleton preserves the established HCL and import ID while translating it 
 
 Destroy is state-only and does not reset or delete the appliance blocklist.
 
+On core 26.7.11 and later, SafeSearch is a per-provider selection (`general.safesearch_providers`). `safe_search = true` selects every provider the appliance offers and `false` clears the selection. A selection of only some providers, made outside Terraform, has no boolean equivalent and fails the read with an error naming the selected providers.
+
 Stable OPNsense 26.7.7 and newer use the current array-backed item contract described above. Older stable releases retain the established singleton DNSBL contract and permissive legacy reconfigure response. The provider verifies the appliance identity and version before selecting either path.
 
 ## Example Usage

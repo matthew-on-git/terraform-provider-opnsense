@@ -223,19 +223,20 @@ func dnsblModelFromItem(ctx context.Context, item *dnsblItemAPIResponse, uuid, s
 }
 
 func readDNSBLSafeSearch(ctx context.Context, client *opnsense.Client) (string, error) {
+	setting, err := readDNSBLSafeSearchSetting(ctx, client)
+	return setting.Value, err
+}
+
+func readDNSBLSafeSearchSetting(ctx context.Context, client *opnsense.Client) (safeSearchSetting, error) {
 	settings, err := opnsense.GetSingleton[unboundSettingsEnvelope](ctx, client, dnsblSettingsReqOpts)
 	if err != nil {
-		return "", err
+		return safeSearchSetting{}, err
 	}
 	var general map[string]json.RawMessage
 	if err := json.Unmarshal(settings.General, &general); err != nil {
-		return "", fmt.Errorf("decode general branch: %w", err)
+		return safeSearchSetting{}, fmt.Errorf("decode general branch: %w", err)
 	}
-	var value string
-	if raw, ok := general["safesearch"]; !ok || json.Unmarshal(raw, &value) != nil || (value != "0" && value != "1") {
-		return "", fmt.Errorf("malformed Unbound settings response: general.safesearch is absent or invalid")
-	}
-	return value, nil
+	return readSafeSearchSetting(general)
 }
 
 func dnsblModelComplete(model *DNSBLResourceModel) bool {
@@ -410,14 +411,14 @@ func getDNSBLPending(ctx context.Context, private unboundPrivateState) (bool, di
 }
 
 func updateDNSBLSafeSearch(ctx context.Context, client *opnsense.Client, desired string) error {
-	current, err := readDNSBLSafeSearch(ctx, client)
+	current, err := readDNSBLSafeSearchSetting(ctx, client)
 	if err != nil {
 		return err
 	}
-	if current == desired {
+	if current.Value == desired {
 		return nil
 	}
-	payload := map[string]any{"general": map[string]any{"safesearch": desired}}
+	payload := map[string]any{"general": current.payload(desired)}
 	settingsMutationOpts := withoutReconfigure(dnsblSettingsReqOpts)
 	return opnsense.UpdateSingleton(ctx, client, settingsMutationOpts, &payload)
 }
