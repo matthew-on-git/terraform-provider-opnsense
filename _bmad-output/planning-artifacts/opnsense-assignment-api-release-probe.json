@@ -29,9 +29,9 @@
         "kind": "branch"
       },
       "model_url": "https://github.com/opnsense/core/blob/master/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
-      "model_sha": "4fae64840308390c95857888e73dfca6136d8379",
+      "model_sha": "5550f63310d0bbe5e4c30e3eb2069342c0c06104",
       "controller_url": "https://github.com/opnsense/core/blob/master/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
-      "controller_sha": "61193fc27a8c0fa77a0c77b5c708bb371d92c1ba",
+      "controller_sha": "2346ac05ca7e415d06214db3a14f6525919e3ed6",
       "fields": {
         "dhcp6-information-only": true,
         "dhcp6_rapid_commit": true,
@@ -64,7 +64,7 @@
       "model_url": "https://github.com/opnsense/core/blob/stable/26.7/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
       "model_sha": "85e25100479392d5d5af13b12eb72f5aa25d3290",
       "controller_url": "https://github.com/opnsense/core/blob/stable/26.7/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
-      "controller_sha": "61193fc27a8c0fa77a0c77b5c708bb371d92c1ba",
+      "controller_sha": "2346ac05ca7e415d06214db3a14f6525919e3ed6",
       "fields": {
         "dhcp6-information-only": true,
         "dhcp6_rapid_commit": true,
@@ -123,6 +123,40 @@
     },
     {
       "ref": {
+        "name": "27.1.b",
+        "sha": "5da371352684b2c83ebd9f139b5effe60119ae1d",
+        "kind": "tag"
+      },
+      "model_url": "https://github.com/opnsense/core/blob/27.1.b/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
+      "model_sha": "4fae64840308390c95857888e73dfca6136d8379",
+      "controller_url": "https://github.com/opnsense/core/blob/27.1.b/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
+      "controller_sha": "cade7d1dc48cd5d14ef2edf8a9b7c20af7a66060",
+      "fields": {
+        "dhcp6-information-only": true,
+        "dhcp6_rapid_commit": true,
+        "dhcp6_request_dns": true,
+        "dhcp6_request_options": true,
+        "dhcp6_send_options": true,
+        "dhcp6vlanprio": true,
+        "dhcp_request_options": true,
+        "dhcp_send_options": true,
+        "dhcphonourmtu": true,
+        "dhcphostname": true,
+        "dhcprejectfrom": true,
+        "dhcpvlanprio": true,
+        "gateway": true,
+        "gatewayv6": true,
+        "ipaddr": true,
+        "ipaddrv6": true,
+        "type4": true,
+        "type6": true
+      },
+      "set_item": true,
+      "reconfigure": true,
+      "complete": true
+    },
+    {
+      "ref": {
         "name": "27.1.a",
         "sha": "bf0ab31b182b0b5c4164f6017b0126ffa9af5f86",
         "kind": "tag"
@@ -154,6 +188,108 @@
       "set_item": true,
       "reconfigure": true,
       "complete": false
+    },
+    {
+      "ref": {
+        "name": "26.7.11",
+        "sha": "92892df20aa292957c5609b75c0d7c2bfd29ada6",
+        "kind": "tag"
+      },
+      "model_url": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
+      "model_sha": "85e25100479392d5d5af13b12eb72f5aa25d3290",
+      "controller_url": "https://github.com/opnsense/core/blob/26.7.11/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
+      "controller_sha": "2346ac05ca7e415d06214db3a14f6525919e3ed6",
+      "fields": {
+        "dhcp6-information-only": true,
+        "dhcp6_rapid_commit": true,
+        "dhcp6_request_dns": true,
+        "dhcp6_request_options": true,
+        "dhcp6_send_options": true,
+        "dhcp6vlanprio": true,
+        "dhcp_request_options": true,
+        "dhcp_send_options": true,
+        "dhcphonourmtu": true,
+        "dhcphostname": true,
+        "dhcprejectfrom": true,
+        "dhcpvlanprio": true,
+        "gateway": true,
+        "gatewayv6": true,
+        "ipaddr": true,
+        "ipaddrv6": true,
+        "type4": true,
+        "type6": true
+      },
+      "set_item": true,
+      "reconfigure": true,
+      "complete": true
+    },
+    {
+      "ref": {
+        "name": "26.7.10",
+        "sha": "4092e306ab6cfa9748875053fbb41c4c7cd5af2d",
+        "kind": "tag"
+      },
+      "model_url": "https://github.com/opnsense/core/blob/26.7.10/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
+      "model_sha": "85e25100479392d5d5af13b12eb72f5aa25d3290",
+      "controller_url": "https://github.com/opnsense/core/blob/26.7.10/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
+      "controller_sha": "2346ac05ca7e415d06214db3a14f6525919e3ed6",
+      "fields": {
+        "dhcp6-information-only": true,
+        "dhcp6_rapid_commit": true,
+        "dhcp6_request_dns": true,
+        "dhcp6_request_options": true,
+        "dhcp6_send_options": true,
+        "dhcp6vlanprio": true,
+        "dhcp_request_options": true,
+        "dhcp_send_options": true,
+        "dhcphonourmtu": true,
+        "dhcphostname": true,
+        "dhcprejectfrom": true,
+        "dhcpvlanprio": true,
+        "gateway": true,
+        "gatewayv6": true,
+        "ipaddr": true,
+        "ipaddrv6": true,
+        "type4": true,
+        "type6": true
+      },
+      "set_item": true,
+      "reconfigure": true,
+      "complete": true
+    },
+    {
+      "ref": {
+        "name": "26.7.9",
+        "sha": "228ab68d54513046f79bc36d7f583936922d1951",
+        "kind": "tag"
+      },
+      "model_url": "https://github.com/opnsense/core/blob/26.7.9/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
+      "model_sha": "85e25100479392d5d5af13b12eb72f5aa25d3290",
+      "controller_url": "https://github.com/opnsense/core/blob/26.7.9/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
+      "controller_sha": "61193fc27a8c0fa77a0c77b5c708bb371d92c1ba",
+      "fields": {
+        "dhcp6-information-only": true,
+        "dhcp6_rapid_commit": true,
+        "dhcp6_request_dns": true,
+        "dhcp6_request_options": true,
+        "dhcp6_send_options": true,
+        "dhcp6vlanprio": true,
+        "dhcp_request_options": true,
+        "dhcp_send_options": true,
+        "dhcphonourmtu": true,
+        "dhcphostname": true,
+        "dhcprejectfrom": true,
+        "dhcpvlanprio": true,
+        "gateway": true,
+        "gatewayv6": true,
+        "ipaddr": true,
+        "ipaddrv6": true,
+        "type4": true,
+        "type6": true
+      },
+      "set_item": true,
+      "reconfigure": true,
+      "complete": true
     },
     {
       "ref": {
@@ -369,142 +505,6 @@
       "model_sha": "b6cb4454ce16ad52a8d244c2b0a9baa63ab8b963",
       "controller_url": "https://github.com/opnsense/core/blob/26.7.2/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
       "controller_sha": "f9cc86e5e1f41c67d554a0f13dd50f19fef2326f",
-      "fields": {
-        "dhcp6-information-only": false,
-        "dhcp6_rapid_commit": false,
-        "dhcp6_request_dns": false,
-        "dhcp6_request_options": false,
-        "dhcp6_send_options": false,
-        "dhcp6vlanprio": false,
-        "dhcp_request_options": false,
-        "dhcp_send_options": false,
-        "dhcphonourmtu": false,
-        "dhcphostname": false,
-        "dhcprejectfrom": false,
-        "dhcpvlanprio": false,
-        "gateway": false,
-        "gatewayv6": false,
-        "ipaddr": false,
-        "ipaddrv6": false,
-        "type4": false,
-        "type6": false
-      },
-      "set_item": true,
-      "reconfigure": true,
-      "complete": false
-    },
-    {
-      "ref": {
-        "name": "26.7.1",
-        "sha": "aba53112d780a57cdbc32bd6109d918824c7c117",
-        "kind": "tag"
-      },
-      "model_url": "https://github.com/opnsense/core/blob/26.7.1/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
-      "model_sha": "519d7e35682c2f87e966413546a6ecd3a79fafb0",
-      "controller_url": "https://github.com/opnsense/core/blob/26.7.1/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
-      "controller_sha": "f9cc86e5e1f41c67d554a0f13dd50f19fef2326f",
-      "fields": {
-        "dhcp6-information-only": false,
-        "dhcp6_rapid_commit": false,
-        "dhcp6_request_dns": false,
-        "dhcp6_request_options": false,
-        "dhcp6_send_options": false,
-        "dhcp6vlanprio": false,
-        "dhcp_request_options": false,
-        "dhcp_send_options": false,
-        "dhcphonourmtu": false,
-        "dhcphostname": false,
-        "dhcprejectfrom": false,
-        "dhcpvlanprio": false,
-        "gateway": false,
-        "gatewayv6": false,
-        "ipaddr": false,
-        "ipaddrv6": false,
-        "type4": false,
-        "type6": false
-      },
-      "set_item": true,
-      "reconfigure": true,
-      "complete": false
-    },
-    {
-      "ref": {
-        "name": "26.7",
-        "sha": "821598263289e177b40971600f06f5a91d9faef3",
-        "kind": "tag"
-      },
-      "model_url": "https://github.com/opnsense/core/blob/26.7/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
-      "model_sha": "519d7e35682c2f87e966413546a6ecd3a79fafb0",
-      "controller_url": "https://github.com/opnsense/core/blob/26.7/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
-      "controller_sha": "f9cc86e5e1f41c67d554a0f13dd50f19fef2326f",
-      "fields": {
-        "dhcp6-information-only": false,
-        "dhcp6_rapid_commit": false,
-        "dhcp6_request_dns": false,
-        "dhcp6_request_options": false,
-        "dhcp6_send_options": false,
-        "dhcp6vlanprio": false,
-        "dhcp_request_options": false,
-        "dhcp_send_options": false,
-        "dhcphonourmtu": false,
-        "dhcphostname": false,
-        "dhcprejectfrom": false,
-        "dhcpvlanprio": false,
-        "gateway": false,
-        "gatewayv6": false,
-        "ipaddr": false,
-        "ipaddrv6": false,
-        "type4": false,
-        "type6": false
-      },
-      "set_item": true,
-      "reconfigure": true,
-      "complete": false
-    },
-    {
-      "ref": {
-        "name": "26.7.r2",
-        "sha": "ef0f8bc4a18c473c60fcfbd43b4cea3f71136a24",
-        "kind": "tag"
-      },
-      "model_url": "https://github.com/opnsense/core/blob/26.7.r2/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
-      "model_sha": "519d7e35682c2f87e966413546a6ecd3a79fafb0",
-      "controller_url": "https://github.com/opnsense/core/blob/26.7.r2/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
-      "controller_sha": "f9cc86e5e1f41c67d554a0f13dd50f19fef2326f",
-      "fields": {
-        "dhcp6-information-only": false,
-        "dhcp6_rapid_commit": false,
-        "dhcp6_request_dns": false,
-        "dhcp6_request_options": false,
-        "dhcp6_send_options": false,
-        "dhcp6vlanprio": false,
-        "dhcp_request_options": false,
-        "dhcp_send_options": false,
-        "dhcphonourmtu": false,
-        "dhcphostname": false,
-        "dhcprejectfrom": false,
-        "dhcpvlanprio": false,
-        "gateway": false,
-        "gatewayv6": false,
-        "ipaddr": false,
-        "ipaddrv6": false,
-        "type4": false,
-        "type6": false
-      },
-      "set_item": true,
-      "reconfigure": true,
-      "complete": false
-    },
-    {
-      "ref": {
-        "name": "26.7.r1",
-        "sha": "3ac491d370fb521a6143cc7928ea58d12a07562c",
-        "kind": "tag"
-      },
-      "model_url": "https://github.com/opnsense/core/blob/26.7.r1/src/opnsense/mvc/app/models/OPNsense/Interfaces/NetworkInterface.xml",
-      "model_sha": "519d7e35682c2f87e966413546a6ecd3a79fafb0",
-      "controller_url": "https://github.com/opnsense/core/blob/26.7.r1/src/opnsense/mvc/app/controllers/OPNsense/Interfaces/Api/AssignmentController.php",
-      "controller_sha": "2ae74620dda8fa1f0b9f74fe2af2dd02f49eb569",
       "fields": {
         "dhcp6-information-only": false,
         "dhcp6_rapid_commit": false,

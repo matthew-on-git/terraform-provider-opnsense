@@ -112,7 +112,7 @@ func groupRequest(ctx context.Context, c *opnsense.Client, method, endpoint stri
 	return io.ReadAll(resp.Body)
 }
 
-var groupStableVersion = regexp.MustCompile(`^([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:_[0-9]+)?$`)
+var groupStableVersion = regexp.MustCompile(`^([0-9]+)\.([0-9]+)(?:\.([0-9]+))?(?:p[0-9]+)?(?:_[0-9]+)?$`)
 
 func requireGatewayGroup(ctx context.Context, c *opnsense.Client) error {
 	if c == nil {
@@ -138,7 +138,7 @@ func requireGatewayGroup(ctx context.Context, c *opnsense.Client) error {
 	}
 	parts := groupStableVersion.FindStringSubmatch(status.Product.Version)
 	if parts == nil {
-		return errors.New("gateway groups require a known stable OPNsense version, minimum 26.7.7")
+		return fmt.Errorf("unrecognized stable OPNsense version %q; gateway groups require 26.7.7 or newer", status.Product.Version)
 	}
 	version := [3]uint64{}
 	for i := range version {

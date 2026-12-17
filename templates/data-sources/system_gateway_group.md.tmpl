@@ -7,6 +7,11 @@ description: |-
 
 # {{.Name}} ({{.Type}})
 
+Stable hotfix releases such as `26.7.11p1` (including package revisions such as
+`26.7.11p1_1`) are checked against their base release. Hotfixes below the minimum
+release remain unsupported; development and release-candidate versions are rejected.
+
+
 Reads an existing Routing gateway group by exact UUID on **stable OPNsense
 26.7.7 or newer**, without mutation or activation. Credentials require read access
 to `/api/core/firmware/status` and the Routing group model/get API. Firmware and

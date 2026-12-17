@@ -7,6 +7,11 @@ description: |-
 
 # opnsense_system_gateway_group (Resource)
 
+Stable hotfix releases such as `26.7.11p1` (including package revisions such as
+`26.7.11p1_1`) are checked against their base release. Hotfixes below the minimum
+release remain unsupported; development and release-candidate versions are rejected.
+
+
 Manages a Routing gateway group by UUID on **stable OPNsense 26.7.7 or newer**.
 The provider verifies firmware identity and a usable gateway-group model before
 mutating configuration. API credentials need read access to
