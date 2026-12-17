@@ -2,6 +2,17 @@
 
 All notable changes to the OPNsense Terraform provider are documented here, following the [Terraform provider changelog format](https://developer.hashicorp.com/terraform/plugin/best-practices/versioning).
 
+## [0.33.1](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.33.0...v0.33.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* clear security scan and gateway hotfix gate ([a580002](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/a580002a4a546b914bc19aa7786d23161206b3cd))
+* **kea:** accept stable hotfix firmware versions ([4e8733b](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/4e8733bce1f40bcbdf9f198af6a4aaa3f1339583))
+* **kea:** accept stable hotfix firmware versions ([03287fa](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/03287faa3aa6e5b6883b64be32f6c2d93859a8ea))
+* **security:** upgrade Go and x/net for current advisories ([397747c](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/397747cd7fab5977b21f50dc0532008f868217da))
+* **system:** accept stable hotfix versions for gateway groups ([390b03d](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/390b03d223e69f59e125b50a6f14041ca11e8b7b))
+
 ## [0.33.0](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.32.1...v0.33.0) (2026-11-29)
 
 
