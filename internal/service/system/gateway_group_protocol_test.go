@@ -1063,7 +1063,7 @@ func TestGatewayGroupProtocolFirstTierClearUsesAuthoritativeTruthNotPriorState(t
 }
 
 func TestGatewayGroupProtocolUnsupportedCreateHasNoIdentityOrMutation(t *testing.T) {
-	for _, version := range []string{"26.7.6", "26.7.7-devel", "unknown"} {
+	for _, version := range []string{"26.7.6", "26.7.6p1", "26.7.7-devel", "26.7.7p1-devel", "26.7.7p", "26.7.7p1_", "unknown"} {
 		t.Run(version, func(t *testing.T) {
 			api := &groupAPI{version: version}
 			httpServer := httptest.NewServer(api)
@@ -1073,6 +1073,9 @@ func TestGatewayGroupProtocolUnsupportedCreateHasNoIdentityOrMutation(t *testing
 			response := groupApply(t, server, schema, groupNull(t, schema), groupValue(t, schema, groupValues()), nil)
 			if !groupErrors(response.Diagnostics) || api.adds != 0 || api.saves != 0 || api.deletes != 0 || api.activations != 0 {
 				t.Fatal("unsupported create mutated", response.Diagnostics)
+			}
+			if version == "unknown" && !strings.Contains(response.Diagnostics[0].Detail, `unrecognized stable OPNsense version "unknown"`) {
+				t.Fatal("missing unrecognized-version diagnostic", response.Diagnostics)
 			}
 			value, err := response.NewState.Unmarshal(schema.ValueType())
 			if err != nil || !value.IsNull() {
