@@ -86,18 +86,19 @@ Makefiles follow this order:
 
 ## Go Toolchain
 
-Builds require Go 1.26.11 or newer, as declared in `go.mod`; CI and release
-workflows pin Go 1.26.11. This pin selects the Go 1.26.11 standard library,
-which fixes GO-2026-6859 (CVE-2026-97054) in `net/http`. It also keeps the
-earlier GO-2026-6809 `crypto/x509` fix from Go 1.26.10.
+Builds require Go 1.26.12 or newer, as declared in `go.mod`; CI and release
+workflows pin Go 1.26.12. This pin selects the Go 1.26.12 standard library,
+which fixes GO-2026-7049, GO-2026-7051, and GO-2026-7052 in `net/http`.
+`golang.org/x/net` is v0.64.0 for the same advisory set. The pin keeps the
+earlier GO-2026-6859 and GO-2026-6809 fixes.
 
 DevRail image `ghcr.io/devrail-dev/dev-toolchain:1.12.24` remains the scanner
 and linter image. That tag was published before Go 1.26.11 and still embeds an
-older Go SDK. It is not this fix. Hosted workflows install Go 1.26.11 with
+older Go SDK. It is not this fix. Hosted workflows install Go 1.26.12 with
 `actions/setup-go` before running checks. Containerized `make check` uses the
 image's default toolchain selection, which follows the `go` line in `go.mod`,
 and needs no host Go installation. Publishing a DevRail image that embeds Go
-1.26.11 is a separate change in `devrail-dev/dev-toolchain`; retagging 1.12.24
+1.26.12 is a separate change in `devrail-dev/dev-toolchain`; retagging 1.12.24
 does not change the SDK inside it.
 
 
