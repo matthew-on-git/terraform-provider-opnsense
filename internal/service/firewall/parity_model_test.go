@@ -342,7 +342,7 @@ func TestRegisteredConditionalAndPairedValidators(t *testing.T) {
 	unknownDeferred.AdaptiveStart = types.Int64Value(100)
 	unknownDeferred.AdaptiveEnd = types.Int64Unknown()
 	unknownDeferred.MaxStates = types.Int64Value(500)
-	unknownNAT := normalizeNAT(NatPortForwardResourceModel{Interface: types.StringUnknown(), Interfaces: types.SetNull(types.StringType)})
+	unknownNAT := normalizeNAT(NatPortForwardResourceModel{Interface: types.StringUnknown(), Interfaces: types.SetNull(types.StringType), Target: types.StringValue("10.0.0.10"), LocalPort: types.StringValue("443")})
 
 	for _, tt := range []struct {
 		name      string

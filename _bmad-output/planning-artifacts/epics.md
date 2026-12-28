@@ -1302,3 +1302,27 @@ without a separate manual assignment.
 **Then** the provider still does not call `del_item`. The created assignment remains on the appliance and can be imported.
 
 **Validation:** unit tests prove the add/set split and the missing-device rejection. `make check` covers the repository gates. A disposable appliance create, empty second plan, and exact restoration remain a separate proof and are not claimed by the unit tests.
+
+### Story 31.6: DNAT No RDR and Filter Association
+
+As an operator managing destination NAT with Terraform or OpenTofu,
+I want to read and set No RDR and the filter-rule association on a port forward,
+so that a rule which must not redirect, or which records Pass or Register rule, can be represented without guessing UI labels.
+
+**Status:** in progress. Tagged contract is verified on OPNsense stable/26.1 and stable/26.7. Unit coverage is the implementation gate. Disposable appliance proof is outstanding; the reporter offered to test.
+
+**Contract:** `DNat.xml` has Boolean `nordr` and OptionField `pass` (`""` Manual, `pass` Pass, `rule` Register rule) on both tags. `BaseField::setNodes` updates only posted keys, and `DNatController::setRuleAction` calls `setBase` with no overlay. An update that omits `nordr` or `pass` therefore does not clear them. `DNat::performValidation` rejects a non-empty target or local port when `nordr` is set. `associated-rule-id` remains a migration field and is not this resource's filter-rule owner.
+
+**Given** a port-forward configuration that omits `no_redirect` and `filter_rule_association`,
+**When** it is applied,
+**Then** the request JSON does not contain `nordr` or `pass`.
+
+**Given** `no_redirect = true`,
+**When** the configuration is validated,
+**Then** `target` and `local_port` must be empty, and an owned apply sends `nordr=1`.
+
+**Given** an explicit `filter_rule_association`,
+**When** it is applied,
+**Then** the provider sends that API value, including empty for Manual, and does not create or delete a linked filter rule.
+
+**Validation:** model and config-validator tests cover omission, owned values, readback, and the No RDR target rule. `make check` is required before delivery. Live appliance create/import/update remains separate evidence.

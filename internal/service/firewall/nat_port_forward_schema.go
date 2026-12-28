@@ -22,7 +22,7 @@ import (
 // Schema defines the Terraform schema for opnsense_firewall_nat_port_forward.
 func (r *natPortForwardResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a NAT port-forward rule on OPNsense. Redirects inbound traffic to an internal server.",
+		MarkdownDescription: "Manages a NAT port-forward rule on OPNsense. Redirects inbound traffic to an internal server, or matches without redirecting when `no_redirect` is set.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -103,12 +103,25 @@ func (r *natPortForwardResource) Schema(_ context.Context, _ resource.SchemaRequ
 				MarkdownDescription: "Invert destination match. Defaults to `false`.",
 			},
 			"target": schema.StringAttribute{
-				Required:            true,
-				MarkdownDescription: "Internal target IP address or alias to redirect to.",
+				Optional:            true,
+				MarkdownDescription: "Internal target IP address or alias to redirect to. Required unless `no_redirect` is true, in which case it must be empty.",
 			},
 			"local_port": schema.StringAttribute{
-				Required:            true,
-				MarkdownDescription: "Internal target port to redirect to.",
+				Optional:            true,
+				MarkdownDescription: "Internal target port to redirect to. Required unless `no_redirect` is true, in which case it must be empty.",
+			},
+			"no_redirect": schema.BoolAttribute{
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Do not redirect matching traffic (OPNsense `nordr`, shown as No RDR). Omit to leave the saved value unchanged. When true, `target` and `local_port` must be empty.",
+			},
+			"filter_rule_association": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				MarkdownDescription: "Filter-rule association (OPNsense `pass`). `pass` is Pass, `rule` is Register rule, and empty is Manual. Omit to leave the saved value unchanged. This does not create or delete the linked filter rule.",
+				Validators: []validator.String{
+					stringvalidator.OneOf("", "pass", "rule"),
+				},
 			},
 			"log": schema.BoolAttribute{
 				Optional:            true,

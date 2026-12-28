@@ -13,6 +13,8 @@ Use `interfaces` for lossless multi-interface rules. The deprecated scalar `inte
 
 `categories` remains a set of category UUIDs. Before create/update, the provider reads each category using `/api/firewall/category/getItem/<uuid>` and writes its name to the DNat API's singular `category` field. Grant category-read access to the API user. An explicit empty set clears labels; omitted/computed categories are preserved.
 
+`no_redirect` is OPNsense `nordr` (No RDR). When true, `target` and `local_port` must be empty. `filter_rule_association` is OPNsense `pass`: `pass` means Pass, `rule` means Register rule, and empty means Manual. Omit either attribute to leave the saved value unchanged; the provider does not send it, and OPNsense `setNodes` keeps absent fields. Setting `rule` stores that mode only. It does not create or delete the linked filter rule (`associated-rule-id` stays unmanaged).
+
 ## Example Usage
 
 ```terraform
@@ -25,6 +27,19 @@ resource "opnsense_firewall_nat_port_forward" "web_https" {
   target           = "10.0.0.10"
   local_port       = "443"
   description      = "HTTPS to web server"
+}
+
+# Match a port without redirecting it. No RDR requires an empty target and local port.
+resource "opnsense_firewall_nat_port_forward" "no_rdr" {
+  interfaces              = ["wan"]
+  protocol                = "tcp"
+  destination_net         = "wanip"
+  destination_port        = "8080"
+  no_redirect             = true
+  target                  = ""
+  local_port              = ""
+  filter_rule_association = "pass"
+  description             = "Do not redirect 8080"
 }
 
 # Forward SSH on a non-standard port to an internal server
@@ -47,8 +62,6 @@ resource "opnsense_firewall_nat_port_forward" "ssh" {
 
 - `destination_net` (String) Destination network to match (typically the WAN address, e.g., `wanip`).
 - `destination_port` (String) Destination port to match (the external port).
-- `local_port` (String) Internal target port to redirect to.
-- `target` (String) Internal target IP address or alias to redirect to.
 
 ### Optional
 
@@ -56,16 +69,20 @@ resource "opnsense_firewall_nat_port_forward" "ssh" {
 - `description` (String) Description of the rule.
 - `destination_not` (Boolean) Invert destination match. Defaults to `false`.
 - `enabled` (Boolean) Whether this rule is enabled. Defaults to `true`.
+- `filter_rule_association` (String) Filter-rule association (OPNsense `pass`). `pass` is Pass, `rule` is Register rule, and empty is Manual. Omit to leave the saved value unchanged. This does not create or delete the linked filter rule.
 - `interface` (String) Deprecated scalar interface compatibility view. Use interfaces for multi-interface rules.
 - `interfaces` (Set of String) Network interfaces for incoming traffic.
 - `ip_protocol` (String) IP version: `inet` (IPv4), `inet6` (IPv6), or `inet46` (both).
+- `local_port` (String) Internal target port to redirect to. Required unless `no_redirect` is true, in which case it must be empty.
 - `log` (Boolean) Log matching packets. Defaults to `false`.
+- `no_redirect` (Boolean) Do not redirect matching traffic (OPNsense `nordr`, shown as No RDR). Omit to leave the saved value unchanged. When true, `target` and `local_port` must be empty.
 - `protocol` (String) Protocol (e.g., `tcp`, `udp`, `TCP/UDP`).
 - `reflection` (String) NAT reflection for this rule: `purenat` (enable), `disable`, or empty to use the system default.
 - `sequence` (Number) Rule sequence number (1-999999). Controls evaluation order. Unset lets OPNsense append the rule at the end (max+100); an explicit value places it at that position. Leaving it unset on create is safe - OPNsense assigns the next slot and the provider reads it back.
 - `source_net` (String) Source network (`any`, CIDR, or alias). Empty matches OPNsense's unset source.
 - `source_not` (Boolean) Invert source match. Defaults to `false`.
 - `source_port` (String) Source port or range. Empty for any.
+- `target` (String) Internal target IP address or alias to redirect to. Required unless `no_redirect` is true, in which case it must be empty.
 
 ### Read-Only
 

@@ -39,15 +39,17 @@ output "firewall_nat_port_forward_id" {
 - `destination_not` (Boolean) Invert destination match. Defaults to 'false'.
 - `destination_port` (String) Destination port to match (the external port).
 - `enabled` (Boolean) Whether this rule is enabled. Defaults to 'true'.
+- `filter_rule_association` (String) Filter-rule association (OPNsense pass). pass is Pass, rule is Register rule, and empty is Manual.
 - `interface` (String) Network interface for incoming traffic (e.g., 'wan').
 - `interfaces` (Set of String) All selected incoming interfaces.
 - `ip_protocol` (String) IP version: 'inet' (IPv4), 'inet6' (IPv6), or 'inet46' (both).
-- `local_port` (String) Internal target port to redirect to.
+- `local_port` (String) Internal target port to redirect to. Required unless no_redirect is true, in which case it must be empty.
 - `log` (Boolean) Log matching packets. Defaults to 'false'.
+- `no_redirect` (Boolean) Do not redirect matching traffic (OPNsense nordr, shown as No RDR).
 - `protocol` (String) Protocol (e.g., 'tcp', 'udp', 'TCP/UDP').
 - `reflection` (String) NAT reflection for this rule: `purenat` (enable), `disable`, or empty to use the system default.
 - `sequence` (Number) Rule sequence number (1-999999). Controls evaluation order.
 - `source_net` (String) Source network ('any', CIDR, or alias).
 - `source_not` (Boolean) Invert source match. Defaults to 'false'.
 - `source_port` (String) Source port or range. Empty for any.
-- `target` (String) Internal target IP address or alias to redirect to.
+- `target` (String) Internal target IP address or alias to redirect to. Required unless no_redirect is true, in which case it must be empty.
