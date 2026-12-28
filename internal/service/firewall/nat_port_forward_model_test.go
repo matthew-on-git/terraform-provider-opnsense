@@ -34,10 +34,7 @@ func TestNatPortForwardRequestUsesNestedSourceDestination(t *testing.T) {
 
 	req := m.toAPI(context.Background())
 
-	raw, err := json.Marshal(req)
-	if err != nil {
-		t.Fatalf("marshal: %v", err)
-	}
+	raw := marshalPortForwardRequest(t, req)
 
 	var payload map[string]any
 	if err := json.Unmarshal(raw, &payload); err != nil {
@@ -78,6 +75,12 @@ func TestNatPortForwardRequestUsesNestedSourceDestination(t *testing.T) {
 	if _, present := payload["source.network"]; present {
 		t.Errorf(`flat "source.network" key still present in payload: %s`, raw)
 	}
+	if _, present := payload["nordr"]; present {
+		t.Errorf("unset no_redirect was sent: %s", raw)
+	}
+	if _, present := payload["pass"]; present {
+		t.Errorf("unset filter_rule_association was sent: %s", raw)
+	}
 	if _, present := payload["destination.port"]; present {
 		t.Errorf(`flat "destination.port" key still present in payload: %s`, raw)
 	}
@@ -106,10 +109,7 @@ func TestNatPortForwardRequestOmitsUnsetSequence(t *testing.T) {
 
 	req := m.toAPI(context.Background())
 
-	raw, err := json.Marshal(req)
-	if err != nil {
-		t.Fatalf("marshal: %v", err)
-	}
+	raw := marshalPortForwardRequest(t, req)
 
 	var payload map[string]any
 	if err := json.Unmarshal(raw, &payload); err != nil {
@@ -132,6 +132,8 @@ func TestNatPortForwardResponseNestedRoundTrip(t *testing.T) {
 		"destination": {"network": "wanip", "port": "3074", "not": "0"},
 		"target": "192.168.1.8",
 		"local-port": "3074",
+		"nordr": "0",
+		"pass": {"": {"value": "Manual", "selected": 0}, "pass": {"value": "Pass", "selected": 1}, "rule": {"value": "Register rule", "selected": 0}},
 		"log": "0",
 		"descr": "probe",
 		"natreflection": {"": {"value": "Use system default", "selected": 0}, "purenat": {"value": "Enable", "selected": 0}, "disable": {"value": "Disable", "selected": 1}},
@@ -164,4 +166,39 @@ func TestNatPortForwardResponseNestedRoundTrip(t *testing.T) {
 	if m.Enabled.ValueBool() != true {
 		t.Errorf("Enabled = %v, want true (disabled=\"0\")", m.Enabled.ValueBool())
 	}
+	if m.NoRedirect.ValueBool() {
+		t.Errorf("NoRedirect = true, want false")
+	}
+	if got := m.FilterRuleAssociation.ValueString(); got != "pass" {
+		t.Errorf("FilterRuleAssociation = %q, want pass", got)
+	}
+}
+
+func TestNatPortForwardNoRedirectRequestOmitsUnsetAndSendsOwnedValues(t *testing.T) {
+	owned := NatPortForwardResourceModel{
+		Enabled:               types.BoolValue(true),
+		NoRedirect:            types.BoolValue(true),
+		FilterRuleAssociation: types.StringValue(""),
+		Target:                types.StringValue(""),
+		LocalPort:             types.StringValue(""),
+		Categories:            types.SetNull(types.StringType),
+	}
+	raw := marshalPortForwardRequest(t, owned.toAPI(context.Background()))
+	var payload map[string]any
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload["nordr"] != "1" || payload["pass"] != "" || payload["target"] != "" || payload["local-port"] != "" {
+		t.Fatalf("owned no-redirect payload = %s", raw)
+	}
+}
+
+func marshalPortForwardRequest(t *testing.T, req *natPortForwardAPIRequest) []byte {
+	t.Helper()
+	// The DNAT API key is pass, meaning filter association, not a credential.
+	raw, err := json.Marshal(req) //nolint:gosec // G117
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	return raw
 }

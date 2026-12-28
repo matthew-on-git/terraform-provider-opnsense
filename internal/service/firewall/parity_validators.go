@@ -103,6 +103,27 @@ func validateNATModel(ctx context.Context, m NatPortForwardResourceModel, resp *
 	if scalar && setKnown && len(values) > 0 && !setContains(ctx, m.Interfaces, m.Interface.ValueString()) {
 		resp.Diagnostics.AddAttributeError(path.Root("interface"), "Conflicting NAT Interfaces", "interface must be a member of interfaces when both are configured.")
 	}
+	if m.NoRedirect.IsUnknown() {
+		return
+	}
+	noRedirect := !m.NoRedirect.IsNull() && m.NoRedirect.ValueBool()
+	targetSet := !m.Target.IsNull() && !m.Target.IsUnknown() && m.Target.ValueString() != ""
+	portSet := !m.LocalPort.IsNull() && !m.LocalPort.IsUnknown() && m.LocalPort.ValueString() != ""
+	if noRedirect {
+		if targetSet {
+			resp.Diagnostics.AddAttributeError(path.Root("target"), "Target not allowed with No RDR", "target must be empty when no_redirect is true.")
+		}
+		if portSet {
+			resp.Diagnostics.AddAttributeError(path.Root("local_port"), "Local port not allowed with No RDR", "local_port must be empty when no_redirect is true.")
+		}
+		return
+	}
+	if !m.Target.IsUnknown() && !targetSet {
+		resp.Diagnostics.AddAttributeError(path.Root("target"), "Missing NAT target", "target is required unless no_redirect is true.")
+	}
+	if !m.LocalPort.IsUnknown() && !portSet {
+		resp.Diagnostics.AddAttributeError(path.Root("local_port"), "Missing NAT local port", "local_port is required unless no_redirect is true.")
+	}
 }
 
 func (r *filterRuleResource) ConfigValidators(context.Context) []resource.ConfigValidator {

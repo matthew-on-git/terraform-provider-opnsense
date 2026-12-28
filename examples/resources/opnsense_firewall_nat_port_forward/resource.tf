@@ -9,6 +9,19 @@ resource "opnsense_firewall_nat_port_forward" "web_https" {
   description      = "HTTPS to web server"
 }
 
+# Match a port without redirecting it. No RDR requires an empty target and local port.
+resource "opnsense_firewall_nat_port_forward" "no_rdr" {
+  interfaces              = ["wan"]
+  protocol                = "tcp"
+  destination_net         = "wanip"
+  destination_port        = "8080"
+  no_redirect             = true
+  target                  = ""
+  local_port              = ""
+  filter_rule_association = "pass"
+  description             = "Do not redirect 8080"
+}
+
 # Forward SSH on a non-standard port to an internal server
 resource "opnsense_firewall_nat_port_forward" "ssh" {
   interface        = "wan"

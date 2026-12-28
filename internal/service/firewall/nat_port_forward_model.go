@@ -16,44 +16,48 @@ import (
 
 // NatPortForwardResourceModel is the Terraform state model for opnsense_firewall_nat_port_forward.
 type NatPortForwardResourceModel struct {
-	ID              types.String `tfsdk:"id"`
-	Enabled         types.Bool   `tfsdk:"enabled"`
-	Sequence        types.Int64  `tfsdk:"sequence"`
-	Interface       types.String `tfsdk:"interface"`
-	Interfaces      types.Set    `tfsdk:"interfaces"`
-	IPProtocol      types.String `tfsdk:"ip_protocol"`
-	Protocol        types.String `tfsdk:"protocol"`
-	SourceNet       types.String `tfsdk:"source_net"`
-	SourcePort      types.String `tfsdk:"source_port"`
-	SourceNot       types.Bool   `tfsdk:"source_not"`
-	DestinationNet  types.String `tfsdk:"destination_net"`
-	DestinationPort types.String `tfsdk:"destination_port"`
-	DestinationNot  types.Bool   `tfsdk:"destination_not"`
-	Target          types.String `tfsdk:"target"`
-	LocalPort       types.String `tfsdk:"local_port"`
-	Log             types.Bool   `tfsdk:"log"`
-	Description     types.String `tfsdk:"description"`
-	Reflection      types.String `tfsdk:"reflection"`
-	Categories      types.Set    `tfsdk:"categories"`
+	ID                    types.String `tfsdk:"id"`
+	Enabled               types.Bool   `tfsdk:"enabled"`
+	Sequence              types.Int64  `tfsdk:"sequence"`
+	Interface             types.String `tfsdk:"interface"`
+	Interfaces            types.Set    `tfsdk:"interfaces"`
+	IPProtocol            types.String `tfsdk:"ip_protocol"`
+	Protocol              types.String `tfsdk:"protocol"`
+	SourceNet             types.String `tfsdk:"source_net"`
+	SourcePort            types.String `tfsdk:"source_port"`
+	SourceNot             types.Bool   `tfsdk:"source_not"`
+	DestinationNet        types.String `tfsdk:"destination_net"`
+	DestinationPort       types.String `tfsdk:"destination_port"`
+	DestinationNot        types.Bool   `tfsdk:"destination_not"`
+	Target                types.String `tfsdk:"target"`
+	LocalPort             types.String `tfsdk:"local_port"`
+	NoRedirect            types.Bool   `tfsdk:"no_redirect"`
+	FilterRuleAssociation types.String `tfsdk:"filter_rule_association"`
+	Log                   types.Bool   `tfsdk:"log"`
+	Description           types.String `tfsdk:"description"`
+	Reflection            types.String `tfsdk:"reflection"`
+	Categories            types.Set    `tfsdk:"categories"`
 }
 
 // natPortForwardAPIResponse is the struct for unmarshaling OPNsense GET responses.
 // source/destination come back as nested objects ({"source": {"network": ...}}),
 // matching the DNat model's field structure.
 type natPortForwardAPIResponse struct {
-	Disabled    string                      `json:"disabled"`
-	Sequence    string                      `json:"sequence"`
-	Interface   opnsense.CSVSelectedMapList `json:"interface"`
-	IPProtocol  opnsense.SelectedMap        `json:"ipprotocol"`
-	Protocol    opnsense.SelectedMap        `json:"protocol"`
-	Source      natDNatEndpoint             `json:"source"`
-	Destination natDNatEndpoint             `json:"destination"`
-	Target      string                      `json:"target"`
-	LocalPort   string                      `json:"local-port"`
-	Log         string                      `json:"log"`
-	Description string                      `json:"descr"`
-	Reflection  opnsense.SelectedMap        `json:"natreflection"`
-	Categories  opnsense.CSVSelectedMapList `json:"categories"`
+	Disabled          string                      `json:"disabled"`
+	Sequence          string                      `json:"sequence"`
+	Interface         opnsense.CSVSelectedMapList `json:"interface"`
+	IPProtocol        opnsense.SelectedMap        `json:"ipprotocol"`
+	Protocol          opnsense.SelectedMap        `json:"protocol"`
+	Source            natDNatEndpoint             `json:"source"`
+	Destination       natDNatEndpoint             `json:"destination"`
+	Target            string                      `json:"target"`
+	LocalPort         string                      `json:"local-port"`
+	NoRedirect        string                      `json:"nordr"`
+	FilterAssociation opnsense.SelectedMap        `json:"pass"`
+	Log               string                      `json:"log"`
+	Description       string                      `json:"descr"`
+	Reflection        opnsense.SelectedMap        `json:"natreflection"`
+	Categories        opnsense.CSVSelectedMapList `json:"categories"`
 }
 
 // natPortForwardAPIRequest is the struct for marshaling OPNsense POST requests.
@@ -62,18 +66,20 @@ type natPortForwardAPIRequest struct {
 	// Sequence is omitted when unset so OPNsense assigns the next slot
 	// (max+100, append-at-end). A static default of 1 would silently slot new
 	// rules to the top of the DNAT order; sending "0" is rejected (min 1).
-	Sequence    *string         `json:"sequence,omitempty"`
-	Interface   string          `json:"interface"`
-	IPProtocol  string          `json:"ipprotocol"`
-	Protocol    string          `json:"protocol"`
-	Source      natDNatEndpoint `json:"source"`
-	Destination natDNatEndpoint `json:"destination"`
-	Target      string          `json:"target"`
-	LocalPort   string          `json:"local-port"`
-	Log         string          `json:"log"`
-	Description string          `json:"descr"`
-	Reflection  string          `json:"natreflection"`
-	Category    *string         `json:"category,omitempty"`
+	Sequence          *string         `json:"sequence,omitempty"`
+	Interface         string          `json:"interface"`
+	IPProtocol        string          `json:"ipprotocol"`
+	Protocol          string          `json:"protocol"`
+	Source            natDNatEndpoint `json:"source"`
+	Destination       natDNatEndpoint `json:"destination"`
+	Target            string          `json:"target"`
+	LocalPort         string          `json:"local-port"`
+	NoRedirect        *string         `json:"nordr,omitempty"`
+	FilterAssociation *string         `json:"pass,omitempty"`
+	Log               string          `json:"log"`
+	Description       string          `json:"descr"`
+	Reflection        string          `json:"natreflection"`
+	Category          *string         `json:"category,omitempty"`
 }
 
 // natDNatEndpoint is the nested source/destination matcher object the DNat API
@@ -82,6 +88,22 @@ type natDNatEndpoint struct {
 	Network string `json:"network"`
 	Port    string `json:"port"`
 	Not     string `json:"not"`
+}
+
+func optionalBoolString(value types.Bool) *string {
+	if value.IsNull() || value.IsUnknown() {
+		return nil
+	}
+	encoded := opnsense.BoolToString(value.ValueBool())
+	return &encoded
+}
+
+func optionalStringPointer(value types.String) *string {
+	if value.IsNull() || value.IsUnknown() {
+		return nil
+	}
+	encoded := value.ValueString()
+	return &encoded
 }
 
 // toAPI converts the Terraform model to an API request struct.
@@ -117,11 +139,13 @@ func (m *NatPortForwardResourceModel) toAPI(ctx context.Context) *natPortForward
 			Port:    m.DestinationPort.ValueString(),
 			Not:     opnsense.BoolToString(m.DestinationNot.ValueBool()),
 		},
-		Target:      m.Target.ValueString(),
-		LocalPort:   m.LocalPort.ValueString(),
-		Log:         opnsense.BoolToString(m.Log.ValueBool()),
-		Description: m.Description.ValueString(),
-		Reflection:  m.Reflection.ValueString(),
+		Target:            m.Target.ValueString(),
+		LocalPort:         m.LocalPort.ValueString(),
+		NoRedirect:        optionalBoolString(m.NoRedirect),
+		FilterAssociation: optionalStringPointer(m.FilterRuleAssociation),
+		Log:               opnsense.BoolToString(m.Log.ValueBool()),
+		Description:       m.Description.ValueString(),
+		Reflection:        m.Reflection.ValueString(),
 	}
 }
 
@@ -144,6 +168,8 @@ func (m *NatPortForwardResourceModel) fromAPI(_ context.Context, a *natPortForwa
 	m.DestinationNot = types.BoolValue(opnsense.StringToBool(a.Destination.Not))
 	m.Target = types.StringValue(a.Target)
 	m.LocalPort = types.StringValue(a.LocalPort)
+	m.NoRedirect = types.BoolValue(opnsense.StringToBool(a.NoRedirect))
+	m.FilterRuleAssociation = types.StringValue(string(a.FilterAssociation))
 	m.Log = types.BoolValue(opnsense.StringToBool(a.Log))
 	m.Description = types.StringValue(a.Description)
 	m.Reflection = types.StringValue(string(a.Reflection))

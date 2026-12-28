@@ -19,8 +19,9 @@ import (
 
 // Ensure natPortForwardResource satisfies the resource interfaces.
 var (
-	_ resource.Resource                = &natPortForwardResource{}
-	_ resource.ResourceWithImportState = &natPortForwardResource{}
+	_ resource.Resource                     = &natPortForwardResource{}
+	_ resource.ResourceWithImportState      = &natPortForwardResource{}
+	_ resource.ResourceWithConfigValidators = &natPortForwardResource{}
 )
 
 // natPortForwardReqOpts configures the OPNsense API endpoints for NAT port-forward rules.
