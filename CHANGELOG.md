@@ -2,6 +2,14 @@
 
 All notable changes to the OPNsense Terraform provider are documented here, following the [Terraform provider changelog format](https://developer.hashicorp.com/terraform/plugin/best-practices/versioning).
 
+## [0.34.0](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.33.1...v0.34.0) (2026-12-28)
+
+
+### Features
+
+* **iface:** create interface assignments from an existing device ([90d647e](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/90d647ed4898d19adfe3bc0f82fb28abe72f6693))
+* **iface:** create interface assignments from an existing device ([a841ae5](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/a841ae5929437eb96ab1b43f426c5e73fef2fa1f))
+
 ## [0.33.1](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.33.0...v0.33.1) (2026-12-17)
 
 
