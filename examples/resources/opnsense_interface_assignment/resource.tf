@@ -1,3 +1,15 @@
+# Create an assignment for a device that already exists, such as a VLAN.
+# OPNsense chooses the optN name. Destroy retains that assignment.
+resource "opnsense_interface_assignment" "vlan133" {
+  device             = "vlan0.133"
+  description        = "vlan133"
+  enabled            = true
+  ipv4_mode          = "staticv4"
+  ipv4_address       = "10.155.133.1"
+  ipv4_prefix_length = 24
+  ipv6_mode          = "none"
+}
+
 resource "opnsense_interface_assignment" "pxe" {
   # The assignment must already exist. Use only a non-management interface
   # whose addressing can safely be changed.

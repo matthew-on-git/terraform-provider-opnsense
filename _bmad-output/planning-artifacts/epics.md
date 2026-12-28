@@ -1271,3 +1271,34 @@ Epic 31 backlog amendment authored using the installed
 `bmad-create-epics-and-stories` template, not a ready-for-dev handoff or a claim
 that a fresh whole-project planning/readiness workflow passed. The maintainer
 must verify the upstream gate before generating an implementation artifact.
+
+### Story 31.5: Create Interface Assignment
+
+As an operator managing API-backed network configuration with Terraform or OpenTofu,
+I want to create an interface assignment for a device that already exists,
+so that a new VLAN or other device can receive an `optN` identity and a static address
+without a separate manual assignment.
+
+**Status:** in progress. Unit contract is implemented. Disposable appliance create proof is not recorded.
+
+**Requirements:** FR40 (interfaces), FR6–FR12 and FR14–FR18 for the create/read/update/import path already used by assignment adoption. This story does not absorb Story 31.4 and does not add PPP device creation.
+
+**Dependencies:** OPNsense 26.7.6 or newer `interfaces/assignment` API, including released `add_item`. The device itself must already exist. No new upstream API is required.
+
+**Given** an existing device such as `vlan0.133` and no assignment for it,
+**When** `opnsense_interface_assignment` is applied without `name` and with `device` plus a static address,
+**Then** the provider calls `assignment/add_item` with only the device and optional description, accepts the allocated `wan`, `lan`, or `optN` identity, and calls `assignment/set_item/{name}` with the mode and address together (`type4=staticv4` and `ipaddr`, or the IPv6 equivalent).
+
+**Given** an existing assignment name,
+**When** `name` is set,
+**Then** the provider still adopts that assignment and does not call `add_item`.
+
+**Given** configuration that omits both `name` and `device`,
+**When** the plan is validated,
+**Then** the provider rejects it before any API call.
+
+**Given** destroy,
+**When** Terraform removes the resource,
+**Then** the provider still does not call `del_item`. The created assignment remains on the appliance and can be imported.
+
+**Validation:** unit tests prove the add/set split and the missing-device rejection. `make check` covers the repository gates. A disposable appliance create, empty second plan, and exact restoration remain a separate proof and are not claimed by the unit tests.

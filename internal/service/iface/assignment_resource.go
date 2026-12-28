@@ -4,6 +4,7 @@
 package iface
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -69,16 +70,17 @@ func (r *assignmentResource) Schema(_ context.Context, _ resource.SchemaRequest,
 		return schema.BoolAttribute{Optional: true, Computed: true, MarkdownDescription: description}
 	}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Adopts and manages safe enablement and IP settings for an existing OPNsense base interface assignment. Requires OPNsense 26.7.6 or newer. Destroy removes only Terraform state and deliberately retains the appliance assignment.",
+		MarkdownDescription: "Creates or adopts a base interface assignment and manages safe enablement and IP settings. Omit `name` and set `device` to create an assignment; OPNsense allocates the next `optN`. Requires OPNsense 26.7.6 or newer. Destroy removes only Terraform state and deliberately retains the appliance assignment.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed: true, MarkdownDescription: "Interface assignment name, identical to `name`.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"name": schema.StringAttribute{
-				Required: true, MarkdownDescription: "Existing immutable assignment name: `wan`, `lan`, or `optN`.",
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
-				Validators:    []validator.String{stringvalidator.RegexMatches(assignmentNamePattern, "must be wan, lan, or optN")},
+				Optional: true, Computed: true,
+				MarkdownDescription: "Assignment name: `wan`, `lan`, or `optN`. Set it to adopt an existing assignment. Omit it to create one for `device`; OPNsense allocates the next `optN` and that name then requires replacement.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace(), stringplanmodifier.UseStateForUnknown()},
+				Validators:          []validator.String{stringvalidator.RegexMatches(assignmentNamePattern, "must be wan, lan, or optN")},
 			},
 			"enabled":      optionalBool("Whether the assigned interface is enabled."),
 			"ipv4_mode":    optionalString("IPv4 mode: `none`, `staticv4`, or `dhcp`."),
@@ -159,6 +161,9 @@ func (assignmentAddressValidator) ValidateResource(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if config.Name.IsNull() && !configuredString(config.Device) {
+		resp.Diagnostics.AddAttributeError(path.Root("device"), "Missing Interface Device", "device is required when name is omitted. OPNsense creates the assignment from that device and allocates the optN name.")
+	}
 	validateAddressFamily(resp, config.IPv4Mode, "staticv4", config.IPv4Address, config.IPv4PrefixLength, config.IPv4Gateway, "ipv4", false)
 	validateAddressFamily(resp, config.IPv6Mode, "staticv6", config.IPv6Address, config.IPv6PrefixLength, config.IPv6Gateway, "ipv6", true)
 }
@@ -205,9 +210,85 @@ func (r *assignmentResource) Create(ctx context.Context, req resource.CreateRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	r.apply(ctx, &plan, plan.Name.ValueString(), "adopting", &resp.Diagnostics, func(model *AssignmentResourceModel) {
+	operation := "adopting"
+	name := plan.Name.ValueString()
+	if !configuredString(plan.Name) {
+		allocated, err := r.createAssignment(ctx, &plan)
+		if err != nil {
+			addAssignmentDiagnostic(&resp.Diagnostics, "Error creating interface assignment", err)
+			return
+		}
+		plan.Name = types.StringValue(allocated)
+		plan.ID = types.StringValue(allocated)
+		name = allocated
+		operation = "creating"
+		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+	}
+	r.apply(ctx, &plan, name, operation, &resp.Diagnostics, func(model *AssignmentResourceModel) {
 		resp.Diagnostics.Append(resp.State.Set(ctx, model)...)
 	})
+}
+
+// createAssignment allocates an optN for a device. The add payload contains
+// only the device and an optional description. Address fields stay on the
+// following set_item call, which always sends type4/type6 together with the
+// address. OPNsense drops a bare ipaddr.
+func (r *assignmentResource) createAssignment(ctx context.Context, plan *AssignmentResourceModel) (string, error) {
+	if !configuredString(plan.Device) {
+		return "", fmt.Errorf("device is required to create an interface assignment")
+	}
+	version, err := r.firmwareVersion(ctx)
+	if err != nil {
+		return "", err
+	}
+	if !versionAtLeast(version, 26, 7, 6) {
+		return "", &assignmentCompatibilityError{detail: fmt.Sprintf("OPNsense firmware %q is older than 26.7.6.", version)}
+	}
+	payload := map[string]string{"if": plan.Device.ValueString()}
+	if configuredString(plan.Description) {
+		payload["descr"] = plan.Description.ValueString()
+	}
+	body, err := json.Marshal(map[string]any{assignmentReqOpts.Monad: payload})
+	if err != nil {
+		return "", err
+	}
+	if err := r.client.LockMutex(ctx); err != nil {
+		return "", fmt.Errorf("create interface assignment: %w", err)
+	}
+	defer r.client.UnlockMutex()
+
+	endpoint := "/api/interfaces/assignment/add_item"
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, r.client.BaseURL()+endpoint, bytes.NewReader(body))
+	if err != nil {
+		return "", err
+	}
+	httpReq.Header.Set("Content-Type", "application/json")
+	httpResp, err := r.client.HTTPClient().Do(httpReq) //nolint:gosec // URL from provider-configured client
+	if err != nil {
+		return "", opnsense.NewServerError(endpoint, err)
+	}
+	defer func() { _ = httpResp.Body.Close() }()
+	responseBody, err := io.ReadAll(httpResp.Body)
+	if err != nil {
+		return "", fmt.Errorf("read assignment create response: %w", err)
+	}
+	if httpResp.StatusCode == http.StatusUnauthorized || httpResp.StatusCode == http.StatusForbidden || httpResp.StatusCode == http.StatusNotFound || strings.Contains(strings.ToLower(string(responseBody)), "endpoint not found") {
+		return "", &assignmentCompatibilityError{detail: fmt.Sprintf("Assignment create request failed with HTTP %d.", httpResp.StatusCode)}
+	}
+	if httpResp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("assignment create API returned HTTP %d", httpResp.StatusCode)
+	}
+	name, err := opnsense.ParseAddResponse(responseBody)
+	if err != nil {
+		return "", err
+	}
+	if !assignmentNamePattern.MatchString(name) {
+		return "", fmt.Errorf("assignment/add_item returned %q, which is not a wan, lan, or optN name", name)
+	}
+	return name, nil
 }
 
 func (r *assignmentResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -254,7 +335,11 @@ func (r *assignmentResource) apply(ctx context.Context, plan *AssignmentResource
 	if err != nil {
 		var notFound *opnsense.NotFoundError
 		if errors.As(err, &notFound) {
-			diags.AddError("Interface assignment does not exist", fmt.Sprintf("Assignment %q must already exist; this resource adopts assignments and never creates them.", name))
+			if operation == "creating" {
+				diags.AddError("Interface assignment was not readable after create", fmt.Sprintf("assignment/add_item allocated %q, but the assignment API did not return it. The appliance assignment was retained.", name))
+				return
+			}
+			diags.AddError("Interface assignment does not exist", fmt.Sprintf("Assignment %q must already exist when name is set. Omit name and set device to create an assignment.", name))
 			return
 		}
 		addAssignmentDiagnostic(diags, "Error reading interface assignment before update", err)

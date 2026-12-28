@@ -35,7 +35,7 @@ output "assignment_ipv4_mode" {
 - `block_bogons` (Boolean) Block bogon networks on this interface. Omit to retain the saved value.
 - `block_private` (Boolean) Block private networks on this interface. Omit to retain the saved value.
 - `description` (String) Interface description (letters, digits and underscores). Omit to retain the saved value.
-- `device` (String) Existing device to bind to this assignment; must be advertised by the API before rebinding. Omit to retain the saved value.
+- `device` (String) Device to bind. Required when `name` is omitted so OPNsense can create the assignment. On an existing assignment, set a device advertised by the API to rebind, or omit it to retain the saved value.
 - `dhcp6_identity_association_id` (String) DHCPv6 identity association ID as a canonical nonnegative signed-64-bit decimal string; empty selects the default. Omit to retain the saved value.
 - `dhcp6_information_only` (Boolean) Use DHCPv6 information-only mode.
 - `dhcp6_interface_id` (String) DHCPv6 hexadecimal interface ID (0x prefix), up to 0x7fffffffffffffff because the appliance serializes through a signed 64-bit integer. Empty clears the override. Omit to retain the saved value.
@@ -74,6 +74,6 @@ output "assignment_ipv4_mode" {
 - `ipv6_track_interface` (String) Upstream assignment for `idassoc6` or legacy `track6`, such as `wan`. Omission preserves the existing parent; these modes require a nonempty parent distinct from this assignment.
 - `mss` (Number) MSS in bytes (576-65535); zero clears the override and uses the system default. Omit to retain the saved value.
 - `mtu` (Number) MTU in bytes (576-65535); zero clears the override and uses the system default. Omit to retain the saved value.
-- `name` (String) Existing immutable assignment name: `wan`, `lan`, or `optN`.
+- `name` (String) Assignment name: `wan`, `lan`, or `optN`. Set it to adopt an existing assignment. Omit it to create one for `device`; OPNsense allocates the next `optN` and that name then requires replacement.
 - `override_hardware_settings` (Boolean) Override global hardware offload settings for this interface. Omit to retain the saved value.
 - `vlan_hardware_filtering` (String) VLAN hardware filtering: enable, disable, or default. Applies when per-interface hardware settings are overridden. Omit to retain the saved value.
