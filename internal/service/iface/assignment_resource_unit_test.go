@@ -212,6 +212,90 @@ func TestAssignmentCreatePersistsIdentityAfterMandatoryReadbackFailure(t *testin
 	}
 }
 
+func TestAssignmentCreateAllocatesDeviceThenSetsStaticAddress(t *testing.T) {
+	t.Parallel()
+	current := assignmentFixture("", "")
+	current["identifier"] = "opt6"
+	current["if"] = selected("vlan0.133")
+	var added map[string]map[string]string
+	var updated map[string]map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		switch req.URL.Path {
+		case "/api/core/firmware/info":
+			_, _ = io.WriteString(w, `{"product_version":"26.7.11"}`)
+		case "/api/interfaces/assignment/add_item":
+			if req.Method != http.MethodPost {
+				t.Errorf("add_item method = %s", req.Method)
+			}
+			if err := json.NewDecoder(req.Body).Decode(&added); err != nil {
+				t.Errorf("decode add payload: %v", err)
+			}
+			_, _ = io.WriteString(w, `{"result":"saved","uuid":"opt6"}`)
+		case "/api/interfaces/assignment/get_item/opt6":
+			_ = json.NewEncoder(w).Encode(map[string]any{"interface": current})
+		case "/api/interfaces/assignment/set_item/opt6":
+			if err := json.NewDecoder(req.Body).Decode(&updated); err != nil {
+				t.Errorf("decode update payload: %v", err)
+			}
+			for key, value := range updated["interface"] {
+				current[key] = value
+			}
+			_, _ = io.WriteString(w, `{"result":"saved"}`)
+		case "/api/interfaces/assignment/reconfigure":
+			_, _ = io.WriteString(w, `{"status":"ok"}`)
+		default:
+			http.NotFound(w, req)
+		}
+	}))
+	defer server.Close()
+
+	r := &assignmentResource{client: assignmentTestClient(t, server.URL)}
+	planModel := AssignmentResourceModel{
+		Name: types.StringNull(), Device: types.StringValue("vlan0.133"), Description: types.StringValue("vlan133"),
+		Enabled: types.BoolValue(true), IPv4Mode: types.StringValue("staticv4"),
+		IPv4Address: types.StringValue("10.155.133.1"), IPv4PrefixLength: types.Int64Value(24),
+		IPv6Mode: types.StringValue("none"),
+	}
+	planState := assignmentTestState(t, r, planModel)
+	response := resource.CreateResponse{State: tfsdk.State{Schema: planState.Schema}}
+	r.Create(context.Background(), resource.CreateRequest{Plan: tfsdk.Plan(planState)}, &response)
+	if response.Diagnostics.HasError() {
+		t.Fatalf("create diagnostics: %v", response.Diagnostics)
+	}
+	if _, ok := added["interface"]["ipaddr"]; ok || added["interface"]["type4"] != "" {
+		t.Fatalf("add_item must not carry an address or type: %#v", added["interface"])
+	}
+	if added["interface"]["if"] != "vlan0.133" || added["interface"]["descr"] != "vlan133" || len(added["interface"]) != 2 {
+		t.Fatalf("add payload = %#v", added["interface"])
+	}
+	payload := updated["interface"]
+	if payload["type4"] != "staticv4" || payload["ipaddr"] != "10.155.133.1/24" || payload["if"] != "vlan0.133" {
+		t.Fatalf("set_item payload = %#v", payload)
+	}
+	var got AssignmentResourceModel
+	if diagnostics := response.State.Get(context.Background(), &got); diagnostics.HasError() {
+		t.Fatalf("read created state: %v", diagnostics)
+	}
+	if got.ID.ValueString() != "opt6" || got.Name.ValueString() != "opt6" || got.IPv4Address.ValueString() != "10.155.133.1" {
+		t.Fatalf("created state = id %q name %q address %q", got.ID.ValueString(), got.Name.ValueString(), got.IPv4Address.ValueString())
+	}
+}
+
+func TestAssignmentCreateRequiresDeviceWhenNameIsOmitted(t *testing.T) {
+	t.Parallel()
+	r := &assignmentResource{}
+	request := resource.ValidateConfigRequest{Config: assignmentTestConfig(t, r, AssignmentResourceModel{
+		Name: types.StringNull(), Device: types.StringNull(), IPv4Mode: types.StringValue("none"), IPv6Mode: types.StringValue("none"),
+	})}
+	var response resource.ValidateConfigResponse
+	for _, configValidator := range r.ConfigValidators(context.Background()) {
+		configValidator.ValidateResource(context.Background(), request, &response)
+	}
+	if !response.Diagnostics.HasError() || !strings.Contains(response.Diagnostics[0].Detail(), "device is required") {
+		t.Fatalf("missing-device diagnostics = %v", response.Diagnostics)
+	}
+}
+
 func TestAssignmentCompatibilityDiagnostics(t *testing.T) {
 	t.Parallel()
 	missingEnable := assignmentFixture("", "")

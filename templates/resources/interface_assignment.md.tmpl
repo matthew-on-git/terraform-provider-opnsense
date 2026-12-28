@@ -2,22 +2,26 @@
 page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
 subcategory: "Interfaces"
 description: |-
-  Adopts and manages safe IP settings for an existing OPNsense base interface assignment.
+  Creates or adopts an OPNsense base interface assignment and manages its safe IP settings.
 ---
 
 # {{.Name}} ({{.Type}})
 
-Adopts an existing `wan`, `lan`, or `optN` assignment and manages its enabled
+Creates or adopts a `wan`, `lan`, or `optN` assignment and manages its enabled
 state, description, MTU/MSS, private/bogon blocking, per-interface offload controls,
 and safe IPv4, IPv6, DHCPv4, and DHCPv6 settings. This resource requires
 OPNsense **26.7.6 or newer** with the complete expanded
 `interfaces/assignment` API.
 
-This resource does not create assignments. Apply calls
-`assignment/set_item/{name}`, applies the assignment reconfigure operation, and
-reads the result back from OPNsense. Fields outside the documented safe subset
-are preserved. PPP/PPPoE, 6rd, 6to4, media selection, MAC spoofing and promiscuous
-mode remain outside this resource.
+Omit `name` and set `device` to create an assignment. The provider posts
+`assignment/add_item` with only that device and an optional description.
+OPNsense allocates the next `optN`. The provider then calls
+`assignment/set_item/{optN}`, applies the assignment reconfigure operation, and
+reads the result back. A static address is sent together with its mode
+(`type4=staticv4` or `type6=staticv6`); the address is never posted alone.
+Set `name` to adopt an existing assignment instead of creating one. Fields
+outside the documented safe subset are preserved. PPP/PPPoE, 6rd, 6to4, media
+selection, MAC spoofing and promiscuous mode remain outside this resource.
 
 Omitting the new controls retains their saved values. Set `mtu` or `mss` to
 `0` to clear the saved override (the API stores this as an empty string);
@@ -25,9 +29,10 @@ explicit values must be between 576 and 65535. A missing API field remains
 null and cannot be configured until the appliance exposes it. Offload flags
 only take effect when `override_hardware_settings` is enabled.
 
-`device` can rebind an existing assignment to a device advertised by its current
-API option map. It never creates a new assignment or changes its immutable name.
-Rebinding can immediately interrupt connectivity. `vlan_hardware_filtering`
+`device` is required when creating an assignment. On an existing assignment it
+can rebind to a device advertised by the current API option map, but it does not
+change the assignment name. Rebinding can immediately interrupt connectivity.
+`vlan_hardware_filtering`
 accepts `enable`, `disable`, or `default`.
 
 The DHCPv6 client controls use the `dhcp6_` prefix. `dhcp6_prefix_length` accepts
