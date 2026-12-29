@@ -1,0 +1,29 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Firmware"
+description: |-
+  Installs an OPNsense plugin package.
+---
+
+# {{.Name}} ({{.Type}})
+
+Installs one plugin whose package name starts with `os-`. Create posts
+`/api/core/firmware/install/{name}` and waits until `firmware/running` is idle
+and `firmware/upgradestatus` reports `done`. Destroy posts
+`/api/core/firmware/remove/{name}` and uninstalls the package.
+
+The API user needs firmware privileges. A job that requests a reboot fails the
+apply instead of being treated as installed. This does not configure the plugin.
+For LLDP, install `os-lldpd` and then manage `opnsense_lldpd_general`.
+
+## Example Usage
+
+{{tffile "examples/resources/opnsense_firmware_plugin/resource.tf"}}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+Import an already installed plugin by package name.
+
+{{codefile "shell" "examples/resources/opnsense_firmware_plugin/import.sh"}}

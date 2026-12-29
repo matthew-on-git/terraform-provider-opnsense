@@ -1,0 +1,1 @@
+terraform import opnsense_lldpd_general.discovery lldpd

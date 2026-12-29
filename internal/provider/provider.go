@@ -31,10 +31,12 @@ import (
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/dhcp"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/dnsmasq"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/firewall"
+	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/firmware"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/haproxy"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/iface"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/ipsec"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/kea"
+	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/lldpd"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/monit"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/openvpn"
 	"github.com/matthew-on-git/terraform-provider-opnsense/internal/service/quagga"
@@ -309,6 +311,7 @@ func (p *OpnsenseProvider) Resources(_ context.Context) []func() resource.Resour
 	var resources []func() resource.Resource
 	resources = append(resources, acme.Resources()...)
 	resources = append(resources, firewall.Resources()...)
+	resources = append(resources, firmware.Resources()...)
 	resources = append(resources, haproxy.Resources()...)
 	resources = append(resources, quagga.Resources()...)
 	resources = append(resources, system.Resources()...)
@@ -316,6 +319,7 @@ func (p *OpnsenseProvider) Resources(_ context.Context) []func() resource.Resour
 	resources = append(resources, wireguard.Resources()...)
 	resources = append(resources, ipsec.Resources()...)
 	resources = append(resources, kea.Resources()...)
+	resources = append(resources, lldpd.Resources()...)
 	resources = append(resources, openvpn.Resources()...)
 	resources = append(resources, ddclient.Resources()...)
 	resources = append(resources, dhcp.Resources()...)
@@ -335,6 +339,7 @@ func (p *OpnsenseProvider) DataSources(_ context.Context) []func() datasource.Da
 	var dataSources []func() datasource.DataSource
 	dataSources = append(dataSources, acme.DataSources()...)
 	dataSources = append(dataSources, firewall.DataSources()...)
+	dataSources = append(dataSources, firmware.DataSources()...)
 	dataSources = append(dataSources, haproxy.DataSources()...)
 	dataSources = append(dataSources, quagga.DataSources()...)
 	dataSources = append(dataSources, system.DataSources()...)
@@ -342,6 +347,7 @@ func (p *OpnsenseProvider) DataSources(_ context.Context) []func() datasource.Da
 	dataSources = append(dataSources, wireguard.DataSources()...)
 	dataSources = append(dataSources, ipsec.DataSources()...)
 	dataSources = append(dataSources, kea.DataSources()...)
+	dataSources = append(dataSources, lldpd.DataSources()...)
 	dataSources = append(dataSources, openvpn.DataSources()...)
 	dataSources = append(dataSources, ddclient.DataSources()...)
 	dataSources = append(dataSources, dhcp.DataSources()...)

@@ -1,0 +1,17 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Firmware"
+description: |-
+  Reads whether an OPNsense plugin is installed.
+---
+
+# {{.Name}} ({{.Type}})
+
+Reads one plugin from `GET /api/core/firmware/info`. A name that is absent is
+returned as not installed rather than an error.
+
+## Example Usage
+
+{{tffile "examples/data-sources/opnsense_firmware_plugin/data-source.tf"}}
+
+{{ .SchemaMarkdown | trimspace }}

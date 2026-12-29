@@ -1,0 +1,26 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Services"
+description: |-
+  Manages os-lldpd service settings.
+---
+
+# {{.Name}} ({{.Type}})
+
+Manages the LLDP daemon settings from the `os-lldpd` plugin. The plugin must
+already be installed. Apply posts `/api/lldpd/general/set` and
+`/api/lldpd/service/reconfigure`.
+
+Destroy turns every setting off, including `enabled`. It does not remove the
+package. `GET /api/lldpd/service/neighbor` returns raw lldpd text and is not a
+Terraform resource.
+
+## Example Usage
+
+{{tffile "examples/resources/opnsense_lldpd_general/resource.tf"}}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+{{codefile "shell" "examples/resources/opnsense_lldpd_general/import.sh"}}

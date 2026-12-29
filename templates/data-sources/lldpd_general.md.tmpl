@@ -1,0 +1,16 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Services"
+description: |-
+  Reads os-lldpd service settings.
+---
+
+# {{.Name}} ({{.Type}})
+
+Reads the current LLDP settings. The `os-lldpd` plugin must be installed.
+
+## Example Usage
+
+{{tffile "examples/data-sources/opnsense_lldpd_general/data-source.tf"}}
+
+{{ .SchemaMarkdown | trimspace }}
