@@ -2,6 +2,14 @@
 
 All notable changes to the OPNsense Terraform provider are documented here, following the [Terraform provider changelog format](https://developer.hashicorp.com/terraform/plugin/best-practices/versioning).
 
+## [0.36.0](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.35.0...v0.36.0) (2026-12-29)
+
+
+### Features
+
+* **firmware:** install plugins and manage LLDP settings ([c11a4df](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/c11a4dfd9245812335bc0510bdb94da0185c85e5))
+* **firmware:** install plugins and manage LLDP settings ([11f6e66](https://github.com/matthew-on-git/terraform-provider-opnsense/commit/11f6e66d87559db908f3d5faac1df0fb4b57a4b4))
+
 ## [0.35.0](https://github.com/matthew-on-git/terraform-provider-opnsense/compare/v0.34.0...v0.35.0) (2026-12-28)
 
 
