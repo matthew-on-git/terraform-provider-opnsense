@@ -117,6 +117,7 @@ Goal: make this provider complete enough to be the default provider choice for a
 | 31.4 PPPoE Device Lifecycle and Assignment Integration | backlog / upstream API gate | [Canonical story](epics.md#story-314-pppoe-device-lifecycle-and-assignment-integration) |
 | 31.5 Create Interface Assignment | in progress / unit-proven, appliance create unproven | [Canonical story](epics.md#story-315-create-interface-assignment) |
 | 31.6 DNAT No RDR and Filter Association | in progress / tagged contract verified, appliance proof outstanding | [Canonical story](epics.md#story-316-dnat-no-rdr-and-filter-association) |
+| 31.7 Firmware Plugin Install and LLDP Settings | in progress / unit-proven, no appliance pkg run | [Canonical story](epics.md#story-317-firmware-plugin-install-and-lldp-settings) |
 
 ## Epic 32: Release Credibility and v1 Readiness
 

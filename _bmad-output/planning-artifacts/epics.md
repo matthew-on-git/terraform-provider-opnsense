@@ -1326,3 +1326,25 @@ so that a rule which must not redirect, or which records Pass or Register rule, 
 **Then** the provider sends that API value, including empty for Manual, and does not create or delete a linked filter rule.
 
 **Validation:** model and config-validator tests cover omission, owned values, readback, and the No RDR target rule. `make check` is required before delivery. Live appliance create/import/update remains separate evidence.
+
+### Story 31.7: Firmware Plugin Install and LLDP Settings
+
+As an operator managing an appliance with Terraform or OpenTofu,
+I want to install an `os-` plugin and configure LLDP,
+so that neighbor discovery can be enabled without a manual firmware step.
+
+**Status:** in progress. Core 26.7 firmware install/remove/info/running/upgradestatus and plugins 26.7.11 `os-lldpd` general settings are the contract. Unit coverage proves the request flow. No appliance pkg install was run.
+
+**Given** `opnsense_firmware_plugin` with `name = os-lldpd`,
+**When** it is created,
+**Then** the provider waits until no firmware job is running, posts `firmware/install/os-lldpd`, waits until that job is idle and `upgradestatus` is `done`, and reads `firmware/info` to confirm `installed=1`.
+
+**Given** destroy,
+**When** the plugin resource is deleted,
+**Then** the provider posts `firmware/remove` and confirms the package is no longer installed. A reboot result fails the operation.
+
+**Given** the plugin is installed,
+**When** `opnsense_lldpd_general` is applied,
+**Then** the provider sets `general.enabled` and the other released fields, then calls `lldpd/service/reconfigure`. Destroy disables the settings and does not remove the package.
+
+**Not owned:** `lldpd/service/neighbor` raw text. `opnsense_interface_neighbor` remains static ARP/NDP.
