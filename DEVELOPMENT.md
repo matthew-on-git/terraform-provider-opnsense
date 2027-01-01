@@ -612,6 +612,36 @@ All AI agents (Claude, Cursor, OpenCode, Windsurf, and others) operating on DevR
 
 Agent shim files use a hybrid strategy: critical rules are inlined directly in the shim, and the shim contains a pointer to this DEVELOPMENT.md for full standards. This ensures critical behaviors are present regardless of whether the agent follows cross-references.
 
+## Dependency updates
+
+Dependabot opens pull requests from `.github/dependabot.yml` after that file
+is on `main`. It covers the Go module (including indirect modules), the
+release-contract npm lockfile in `test/release`, and `uses:` actions. It does
+not cover `ghcr.io/devrail-dev/dev-toolchain` tags or the `go-version` strings
+in workflows. Those stay aligned with the `go` line in `go.mod`, which
+Dependabot is configured to leave alone. See [Go Toolchain](#go-toolchain).
+
+Version updates run weekly, Monday 06:00 UTC. GitHub already waits about three
+days after a release before proposing it. Security updates are not on that
+schedule. Minor and patch updates are grouped. Major updates stay as their own
+pull requests.
+
+Commit titles use `chore(deps)` or `chore(deps-dev)`. Release Please does not
+cut a provider release for those. Squash-merge the pull request so that title
+is the commit on `main`. The module change then ships in the next `fix` or
+`feat` release. Retitle a security update to `fix(deps):` before merging when
+the patched module is compiled into the provider and should be released on its
+own.
+
+Keep **Dependabot alerts** and **Dependabot security updates** enabled in the
+repository code-security settings. The YAML file enables version updates. It
+does not enable alerts. On a Dependabot pull request, `GITHUB_TOKEN` is
+read-only and Actions secrets are withheld. `make check` still runs. Cache
+writes from `actions/setup-go` may warn.
+
+Do not add a second updater for the same manifests. A second bot races
+`go.sum` and `package-lock.json` and opens duplicate pull requests.
+
 ## Provider Release Automation
 
 The provider uses [Release Please](https://github.com/googleapis/release-please)
