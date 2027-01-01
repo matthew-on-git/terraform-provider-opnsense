@@ -1,0 +1,74 @@
+# Version updates for this repository. Security updates use the same
+# commit prefix and ignore rules, and are limited separately by GitHub.
+# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+version: 2
+updates:
+  # Provider module. Minor and patch updates share one PR so go.sum does not
+  # conflict across a pile of single-module PRs. Major updates stay separate.
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    allow:
+      - dependency-type: all
+    # The go line is a security pin shared with actions/setup-go. Dependabot
+    # cannot update those workflow strings or the dev-toolchain image together.
+    ignore:
+      - dependency-name: go
+    groups:
+      go-modules:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - go
+        update-types:
+          - minor
+          - patch
+
+  # Offline release-please contract tests. Not shipped in the provider binary.
+  - package-ecosystem: npm
+    directory: /test/release
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    versioning-strategy: increase
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      release-contract:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  # uses: actions only. container.image pins are outside this ecosystem.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
