@@ -612,6 +612,66 @@ All AI agents (Claude, Cursor, OpenCode, Windsurf, and others) operating on DevR
 
 Agent shim files use a hybrid strategy: critical rules are inlined directly in the shim, and the shim contains a pointer to this DEVELOPMENT.md for full standards. This ensures critical behaviors are present regardless of whether the agent follows cross-references.
 
+## Repository protection
+
+`main` is covered by the active ruleset
+[protect main](https://github.com/matthew-on-git/terraform-provider-opnsense/rules/19216542).
+That ruleset existed in a disabled state, so direct pushes and unreviewed
+merges were still accepted. Enforcement is on for everyone, including
+admins. There is no bypass list.
+
+A change reaches `main` only through a pull request that has all of these:
+
+- One approving review from someone other than the last person to push.
+  A new push dismisses earlier approvals, and open review threads block
+  the merge.
+- The three CI jobs that Release Please dispatches on its own pull
+  requests: `DevRail Check (lint, format, test, security, scan, docs)`,
+  `Generated Code Check`, and `Release automation contract`.
+- Those three checks passing against the current tip of `main`. Use the
+  **Update branch** button when a pull request falls behind.
+
+The separate lint, format, test, security, scan, and docs workflows also
+run for human and Dependabot pull requests. They are not required checks.
+A Release Please pull request is opened with `GITHUB_TOKEN`, which does
+not trigger those workflows. Only `ci.yml` is dispatched for it.
+
+Tags matching `v*` cannot be deleted or moved
+([immutable release tags](https://github.com/matthew-on-git/terraform-provider-opnsense/rules/31019036)).
+This repository is owned by a user account, so GitHub will not accept the
+Actions app as a bypass actor. Writers can still create a new `v*` tag.
+`release.yml` publishes a `v*` tag after its own check that the tagged
+commit passed CI on `main`.
+
+Workflow tokens stay read-only. GitHub Actions cannot approve pull
+requests.
+
+Workflow `uses:` values are pinned to a full commit SHA, with the major
+version in a trailing comment. Do not enable repository-wide required SHA
+pinning until that pin is on `main`.
+
+## Release signing environment
+
+The `goreleaser` job in `.github/workflows/release.yml` selects the
+`release` environment. `GPG_PRIVATE_KEY` is a secret on that environment,
+so a workflow can read the signing key only when the environment allows
+the ref.
+
+The environment allows the `main` branch and tags matching `v*`. It has
+no required reviewers and no wait timer. A reviewer or a wait timer would
+stop automatic publication. After the release pull request merges and
+main CI succeeds, Release Please creates the tag and dispatches
+`release.yml` with `GITHUB_TOKEN`. Nobody is available to approve that
+job, and the dispatch must not wait. The deployment policy is what keeps
+the key closed: a ref that is not `main` or `v*` fails closed and cannot
+read it. The job's own gate still rejects a branch ref, a tag that is not
+a stable version, and any commit that did not pass CI on `main`.
+
+Do not add a reviewer or a wait timer to this environment. Keep the
+repository-level `GPG_PRIVATE_KEY` until the workflow that selects
+`environment: release` is on `main`, so an in-flight release can still
+sign. Delete that repository secret after the workflow is on `main`.
+
 ## Dependency updates
 
 Dependabot opens pull requests from `.github/dependabot.yml` after that file

@@ -1,3 +1,6 @@
+// Copyright (c) Matthew Mellor
+// SPDX-License-Identifier: MPL-2.0
+
 // Command opnsense-assignment-probe records release availability of the
 // OPNsense interfaces/assignment API used by the provider roadmap.
 package main

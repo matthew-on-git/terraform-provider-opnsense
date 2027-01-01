@@ -1,3 +1,6 @@
+// Copyright (c) Matthew Mellor
+// SPDX-License-Identifier: MPL-2.0
+
 // Command generate produces Terraform resource files (model, schema, resource)
 // from declarative YAML schemas, eliminating the boilerplate of the four-file
 // pattern for the many near-identical OPNsense resources.
