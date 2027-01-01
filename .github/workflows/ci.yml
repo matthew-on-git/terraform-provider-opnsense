@@ -16,7 +16,7 @@ jobs:
     container:
       image: ghcr.io/devrail-dev/dev-toolchain:1.12.24
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26.12"
@@ -43,7 +43,7 @@ jobs:
     container:
       image: ghcr.io/devrail-dev/dev-toolchain:1.12.24
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26.12"
@@ -64,7 +64,7 @@ jobs:
     container:
       image: ghcr.io/devrail-dev/dev-toolchain:1.12.24
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install pinned release test dependencies
         run: npm ci --prefix test/release
       - name: Check version selection and workflow wiring

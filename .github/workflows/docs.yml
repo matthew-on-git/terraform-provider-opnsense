@@ -16,7 +16,7 @@ jobs:
     container:
       image: ghcr.io/devrail-dev/dev-toolchain:1.12.24
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26.12"
