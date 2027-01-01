@@ -612,6 +612,40 @@ All AI agents (Claude, Cursor, OpenCode, Windsurf, and others) operating on DevR
 
 Agent shim files use a hybrid strategy: critical rules are inlined directly in the shim, and the shim contains a pointer to this DEVELOPMENT.md for full standards. This ensures critical behaviors are present regardless of whether the agent follows cross-references.
 
+## Repository protection
+
+`main` is covered by the active ruleset
+[protect main](https://github.com/matthew-on-git/terraform-provider-opnsense/rules/19216542).
+That ruleset existed in a disabled state, so direct pushes and unreviewed
+merges were still accepted. Enforcement is on for everyone, including
+admins. There is no bypass list.
+
+A change reaches `main` only through a pull request that has all of these:
+
+- One approving review from someone other than the last person to push.
+  A new push dismisses earlier approvals, and open review threads block
+  the merge.
+- The three CI jobs that Release Please dispatches on its own pull
+  requests: `DevRail Check (lint, format, test, security, scan, docs)`,
+  `Generated Code Check`, and `Release automation contract`.
+- Those three checks passing against the current tip of `main`. Use the
+  **Update branch** button when a pull request falls behind.
+
+The separate lint, format, test, security, scan, and docs workflows also
+run for human and Dependabot pull requests. They are not required checks.
+A Release Please pull request is opened with `GITHUB_TOKEN`, which does
+not trigger those workflows. Only `ci.yml` is dispatched for it.
+
+Tags matching `v*` cannot be deleted or moved
+([immutable release tags](https://github.com/matthew-on-git/terraform-provider-opnsense/rules/31019036)).
+This repository is owned by a user account, so GitHub will not accept the
+Actions app as a bypass actor. Writers can still create a new `v*` tag.
+`release.yml` publishes a `v*` tag after its own check that the tagged
+commit passed CI on `main`.
+
+Workflow tokens stay read-only. GitHub Actions cannot approve pull
+requests.
+
 ## Dependency updates
 
 Dependabot opens pull requests from `.github/dependabot.yml` after that file
