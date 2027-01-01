@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "description": "Offline regression checks for the release automation contract",
   "devDependencies": {
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "ajv-formats": "3.0.1",
-    "release-please": "17.6.0",
+    "release-please": "17.13.1",
     "yaml": "2.9.1"
   },
   "overrides": {
