@@ -148,6 +148,10 @@ test('stale CI is skipped; current/manual runs require successful main CI', () =
 });
 
 test('publisher rejects branch refs, failed CI and non-main commits', () => {
+  assert.equal(publish.jobs.goreleaser.environment, 'release');
+  const uses = publish.jobs.goreleaser.steps.map(step => step.uses).filter(Boolean);
+  assert.ok(uses.length > 0);
+  for (const action of uses) assert.match(action, /@[a-f0-9]{40}$/);
   const gate = publish.jobs.goreleaser.steps.find(step => step.name === 'Require a main CI-verified version tag').run;
   assert.equal(runGate(gate, { GITHUB_REF: 'refs/tags/v0.29.0' }, true).status, 0);
   for (const env of [

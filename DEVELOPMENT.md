@@ -643,8 +643,9 @@ Actions app as a bypass actor. Writers can still create a new `v*` tag.
 `release.yml` publishes a `v*` tag after its own check that the tagged
 commit passed CI on `main`.
 
-Workflow tokens stay read-only. GitHub Actions cannot approve pull
-requests.
+The repository default for workflow tokens is read. The release job sets
+`contents: write` so GoReleaser can publish. GitHub Actions still cannot
+approve pull requests.
 
 Workflow `uses:` values are pinned to a full commit SHA, with the major
 version in a trailing comment. Do not enable repository-wide required SHA
