@@ -2,9 +2,10 @@
 # generates SHA256SUMS, GPG-signs the checksums, and publishes a GitHub Release
 # that the Terraform Registry auto-discovers.
 #
-# Required repository secrets:
-#   GPG_PRIVATE_KEY — ASCII-armored private key registered with the Registry
-#   PASSPHRASE      — passphrase for that key
+# The goreleaser job uses the release environment. That environment
+# holds GPG_PRIVATE_KEY, the ASCII-armored signing key registered with
+# the Terraform Registry. There is no passphrase input. Only main and
+# tags matching v* can deploy, with no reviewer and no wait timer.
 name: Release
 
 on:
@@ -24,8 +25,9 @@ permissions:
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
+    environment: release
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -42,19 +44,19 @@ jobs:
           result="$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$sha&per_page=1" --jq '.workflow_runs[0].conclusion')"
           [[ "$result" == success ]] || { printf 'Release commit has not passed main CI.\n' >&2; exit 1; }
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: "1.26.12"
           cache: true
 
       - name: Import GPG key
-        uses: crazy-max/ghaction-import-gpg@v6
+        uses: crazy-max/ghaction-import-gpg@e89d40939c28e39f97cf32126055eeae86ba74ec # v6
         id: import_gpg
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v7
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
           args: release --clean
         env:

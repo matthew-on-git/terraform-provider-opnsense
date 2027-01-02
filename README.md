@@ -4,7 +4,7 @@ Terraform provider for managing OPNsense appliances through the OPNsense REST/MV
 
 <!-- badges-start -->
 [![DevRail compliant](https://devrail.dev/images/badge.svg)](https://devrail.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-brightgreen.svg)](LICENSE)
 <!-- badges-end -->
 
 ## Quick Start
@@ -66,4 +66,4 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+This project is licensed under MPL-2.0. See [LICENSE](LICENSE) for details.
